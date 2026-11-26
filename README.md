@@ -1,0 +1,66 @@
+# Physics 12 Lab
+
+An interactive study website for **Class 12 Physics, Lahore Board (Punjab)**: chapters 13 to 21 of the current textbook, taught from the basics for students who love physics but never had a proper teacher.
+
+**Live site:** open `index.html` in any browser, or visit the GitHub Pages link for this repository.
+
+## What is inside
+
+| Section | What it does |
+| --- | --- |
+| **Learn** | 62 topic pages that follow the textbook order. Every topic has a detailed explanation (intuition, derivations, worked examples), an "Equations to remember" box, an "For the exam" box, a few check-yourself MCQs, and at least one **interactive simulation** with live equations (67 in total). Every topic has a **Skip** button. |
+| **Exercises** | The textbook's MCQs, short questions, CRQs, comprehensive questions and numericals with model answers and full worked solutions, plus extra exam-style practice. |
+| **Quiz** | Pick chapters, number of questions and learn/exam mode. Shows the topics to revisit and can re-quiz only the questions you got wrong. |
+| **Mock paper** | A fresh 85-mark paper on the board pattern every time (17 MCQs; Q.2–Q.4 short questions with choice; Q.5–Q.9 long + numerical with the official chapter pairing), timer, self-marking with "best parts counted" totals, print view, and shareable paper numbers. |
+| **Formulas** | Every formula from the allowed syllabus, with a flashcard mode. |
+| **Exam guide** | The paper pattern, what it means for preparation, and the full list of removed syllabus. |
+| **Progress** | Topics learned/skipped, quiz and mock history, weak topics. Stored in the browser only. |
+
+## The excluded syllabus safeguard
+
+The board has removed parts of the textbook. They are listed once, in [`js/core/exclusions.js`](js/core/exclusions.js), transcribed from the board's table:
+
+* removed **topics** (e.g. 13.6 Stellar evolution, 15.8 Diffraction grating, 17.14 Rectification),
+* removed **worked examples**,
+* removed **exercise questions** (by chapter and type), and
+* a stricter extra list of book questions that are entirely about a removed topic even though the board did not list them.
+
+Protection works in layers:
+
+1. Excluded exercise questions are simply **not in the data files**.
+2. Every question passes `PS.guard` when it is **registered**: it is rejected if its id is on the removed list, if it is tagged with a removed topic, or (for questions written for this site) if its wording uses vocabulary that only belongs to removed topics.
+3. Every bank (exercises, quiz pool, mock-paper pools) is **re-filtered** through the guard when it is built, and mock papers are checked again before display.
+4. `tests/verify-exclusions.js` checks all of the above automatically, generates 3000 random mock papers, confirms each follows the pattern and contains only allowed questions, and tries to smuggle excluded items past the guard.
+
+Removed topics still appear (struck through) so students know they exist; their pages say "not in the exam" and give an optional short note, because some of that material helps understanding. They never contribute a single question.
+
+```
+node tests/verify-exclusions.js
+```
+
+## Running locally
+
+No build step. Either double-click `index.html`, or serve the folder:
+
+```
+python -m http.server 8000
+```
+
+KaTeX (maths) and the fonts load from a CDN, so an internet connection is needed for equations to typeset.
+
+## Project layout
+
+```
+index.html            single-page app shell
+css/main.css          dark theme
+js/core/              helpers, exclusion list + guard, registry, simulation engine
+js/data/syllabus.js   chapters and topics (removed ones flagged)
+js/content/chNN.js    topic explanations + simulations for each chapter
+js/questions/qNN.js   question banks (allowed questions only)
+js/pages/             home, learn, exercises, quiz, mock paper, extras
+tests/                exclusion verification script
+```
+
+## Notes on the answer key
+
+A few printed answers in the textbook do not match their own data (e.g. NP 16.1, 16.7, 17.3). The worked solutions here show the correct calculation and mention the printed value.
