@@ -2,7 +2,7 @@
 
 An interactive study website for **Class 12 Physics, Lahore Board (Punjab)**: chapters 13 to 21 of the current textbook, taught from the basics for students who love physics but never had a proper teacher.
 
-**Live site:** open `index.html` in any browser, or visit the GitHub Pages link for this repository.
+**Live site:** https://saadbinwaqas949.github.io/physics-12-lab/ (or open `index.html` in any browser).
 
 ## What is inside
 
