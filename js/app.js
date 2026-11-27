@@ -126,7 +126,27 @@
     main.focus({ preventScroll: true });
     const t = { home: 'Physics 12 Lab', learn: 'Study path', chapter: `Chapter ${r.ch}`, topic: r.topic && PS.topics[r.topic] ? `${r.topic} ${PS.topics[r.topic].title}` : 'Topic', practice: 'Book exercises', quiz: 'Quiz', mock: 'Mock paper', formulas: 'Formula sheet', exam: 'Exam guide', progress: 'Progress' }[r.name];
     document.title = t && r.name !== 'home' ? `${t} · Physics 12 Lab` : 'Physics 12 Lab';
+    if (!(opts && opts.keepScroll)) countView();
   }
+  /* ---------- visitor counts (GoatCounter) ----------
+     The site uses # links, which GoatCounter does not see on its own, so each page is counted here.
+     Paths look like /physics-12-lab/topic/14.3; every mock paper is grouped under /mock/paper.
+     GoatCounter skips localhost by itself, so testing on your own computer is not counted. */
+  let lastCounted = null;
+  const pending = [];
+  function countView() {
+    const route = (location.hash.replace(/^#\/?/, '') || 'home').replace(/^mock\/\d+.*$/, 'mock/paper').replace(/^practice\/(\d+)\/.*$/, 'practice/$1');
+    const path = location.pathname.replace(/\/?$/, '/') + route;
+    if (location.hash === lastCounted) return; // re-drawing the same page is not a new visit
+    lastCounted = location.hash;
+    const view = { path, title: document.title };
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === 'function') { try { gc.count(view); } catch (e) { /* counting must never break the page */ } }
+    else pending.push(view);
+  }
+  const gcScript = document.getElementById('goatcounter');
+  if (gcScript) gcScript.addEventListener('load', () => { const gc = window.goatcounter; if (gc && gc.count) pending.splice(0).forEach((v) => { try { gc.count(v); } catch (e) { /* ignore */ } }); });
+
   PS.rerender = () => route();
   window.addEventListener('hashchange', () => route());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRail(); });

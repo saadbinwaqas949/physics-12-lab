@@ -39,6 +39,10 @@ Removed topics still appear (struck through) so students know they exist; their 
 node tests/verify-exclusions.js
 ```
 
+## Visitor counts
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data); the dashboard is at https://saad949.goatcounter.com. Each page is counted separately, e.g. `/physics-12-lab/topic/14.3`, and all mock papers are grouped as `/physics-12-lab/mock/paper`. Visits from `localhost` are not counted. To use a different GoatCounter site, change the `data-goatcounter` address near the end of `index.html`.
+
 ## Running locally
 
 No build step. Either double-click `index.html`, or serve the folder:
