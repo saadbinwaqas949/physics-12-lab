@@ -15,6 +15,7 @@ An interactive study website for **Class 12 Physics, Lahore Board (Punjab)**: ch
 | **Formulas** | Every formula from the allowed syllabus, with a flashcard mode. |
 | **Exam guide** | The paper pattern, what it means for preparation, and the full list of removed syllabus. |
 | **Progress** | Topics learned/skipped, quiz and mock history, weak topics. Stored in the browser only. |
+| **Phone mode** | Turns on automatically on phones (and on screens up to 900px wide); the phone button in the top bar switches it on or off by hand. Adds a bottom tab bar, touch-sized controls, and pins each simulation's picture and live equations at the top while the sliders scroll underneath. On a computer it shows the phone layout in a centred column. Students can also "Add to Home Screen" to use the site like an app. |
 
 ## The excluded syllabus safeguard
 

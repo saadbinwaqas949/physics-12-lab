@@ -84,6 +84,8 @@
     if (t.hook) wrap.append(h('p.hook', { html: t.hook }));
 
     const body = h('div.topic-body', { html: t.body || '<p class="mut">Explanation coming soon.</p>' });
+    // tables scroll sideways on narrow screens instead of squeezing
+    PS.$$('table', body).forEach((tb) => { if (!tb.parentElement.classList.contains('table-wrap')) { const w = h('div.table-wrap'); tb.replaceWith(w); w.append(tb); } });
     wrap.append(body);
 
     if (t.keyEq && t.keyEq.length) {

@@ -149,7 +149,7 @@
     eq(s) {
       const T = 2 * Math.PI * Math.sqrt(s.m / s.k);
       return [R`$T=2\pi\sqrt{\dfrac{m}{k}}=2\pi\sqrt{\dfrac{${s.m}}{${s.k}}}=${PS.num(T, 3)}$ s`, R`$f=1/T=${PS.num(1 / T, 3)}$ Hz`,
-        { t: s.timed ? R`Stopwatch: 5 oscillations in ${PS.num(s.timed, 4)} s → $T=${PS.num(s.timed / 5, 3)}$ s ✓` : 'Stopwatch running…', c: s.timed ? 'ok' : '' },
+        { t: s.timed ? R`Stopwatch: 5 oscillations in ${PS.num(s.timed, 4)} s → $T=${PS.num(s.timed / 5, 3)}$ s ✓` : s.run ? 'Stopwatch running…' : 'Press "Release" to start the stopwatch', c: s.timed ? 'ok' : '' },
         R`Amplitude does not appear in $T$: try a different pull and time again.`];
     },
   });

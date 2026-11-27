@@ -233,8 +233,9 @@ th { color: var(--mut); font-weight: 500; font-size: .85rem; }
 .sim-top .chip { flex-shrink: 0; }
 .sim-info { padding: 0 18px 10px; color: var(--mut); font-size: .88rem; margin: 0; }
 .sim-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; border-top: 1px solid var(--line); }
-.sim-stage { position: relative; background: radial-gradient(120% 120% at 50% 0%, #142038 0%, #0E1526 70%); min-height: 260px; touch-action: none; }
-.sim-stage canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.sim-stage { position: relative; background: radial-gradient(120% 120% at 50% 0%, #142038 0%, #0E1526 70%); min-height: 200px; }
+.sim-stage canvas { display: block; width: 100%; height: 100%; }
+.sim-stage.draggable canvas { cursor: crosshair; }
 .sim-side { border-left: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; color: var(--fg-2); margin-bottom: 4px; }
 .ctl label output { color: var(--wave); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -344,38 +345,119 @@ th { color: var(--mut); font-weight: 500; font-size: .85rem; }
   .sim-body { grid-template-columns: 1fr; }
   .sim-side { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 18px; }
 }
-@media (max-width: 900px) {
-  :root { --rail-w: 0px; }
-  .shell { grid-template-columns: 1fr; }
-  .icon-btn { display: inline-flex; }
-  .rail { position: fixed; left: 0; top: var(--top-h); width: min(310px, 86vw); z-index: 40; transform: translateX(-102%); transition: transform .3s var(--ease); box-shadow: 20px 0 50px rgba(0,0,0,.4); }
-  .rail.open { transform: none; }
-  .rail-scrim { position: fixed; inset: var(--top-h) 0 0 0; background: rgba(5, 8, 15, .55); z-index: 35; }
-  .topnav { display: none; }
-  .prose .sim-card { width: 100%; }
-  .mcq-paper .pq .opts { grid-template-columns: 1fr; margin-left: 0; }
-  .pq .answer, .selfmark { margin-left: 0; }
-}
-@media (max-width: 560px) {
-  body { font-size: 16px; }
-  main { padding-top: 24px; }
-  .path a { grid-template-columns: 42px 1fr; }
-  .path a .bar { grid-column: 2; }
-  .pq-row { grid-template-columns: 2.4em 1fr; }
-  .pq-src { grid-column: 2; }
-  .topic-list a, .topic-list .excl-row { grid-template-columns: 3.2em 1fr; }
-  .topic-list .chip { grid-column: 2; justify-self: start; }
-}
-/* mobile nav inside rail */
+/* mobile nav inside the chapter drawer */
 .rail-nav { display: none; padding: 0 4px 14px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
-.rail-nav a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--fg-2); text-decoration: none; }
+.rail-nav a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--fg-2); text-decoration: none; }
 .rail-nav a:hover { background: var(--bg-3); }
-@media (max-width: 900px) { .rail-nav { display: block; } }
+
+/* phone-mode switch in the top bar */
+.mode-btn { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; background: none; border: 1px solid var(--line-2); color: var(--mut); border-radius: 99px; padding: 5px 12px 5px 9px; font-size: .84rem; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.mode-btn:hover { color: var(--fg); border-color: var(--mut); }
+.mode-btn[aria-pressed="true"] { color: var(--wave); border-color: rgba(103,212,229,.5); background: var(--wave-d); }
+.mode-btn svg { width: 16px; height: 16px; }
+.bottom-nav { display: none; }
+
+/* =====================================================================
+   PHONE MODE: the "phone" class on <html> is set by the small script in
+   index.html and by app.js. It is automatic on screens up to 900px wide
+   (always on below 600px), or switched on by hand with the phone button.
+   On a wide screen the phone layout is shown in a centred column, so a
+   teacher can see exactly what students see.
+   ===================================================================== */
+html.phone { --rail-w: 0px; --top-h: 56px; --bottom-h: 64px; --col: 480px; --col-left: max(0px, calc((100vw - var(--col)) / 2)); background: #070B14; }
+html.phone body { max-width: var(--col); margin: 0 auto; min-height: 100vh; font-size: 16px; padding-bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 1px var(--line), 0 0 90px rgba(0,0,0,.55); }
+html.phone .topbar { padding: 0 10px 0 6px; gap: 6px; }
+html.phone .brand { font-size: 1rem; }
+html.phone .icon-btn { display: inline-flex; padding: 10px; }
+html.phone .topnav { display: none; }
+html.phone .mode-btn { margin-left: auto; padding: 8px; }
+html.phone .mode-btn span { display: none; }
+html.phone .shell { grid-template-columns: 1fr; }
+html.phone main { padding: 20px 16px 36px; }
+html.phone h1 { font-size: 1.95rem; }
+html.phone h2 { font-size: 1.42rem; margin-top: 1.9em; }
+html.phone .prose, html.phone .wide { max-width: none; }
+
+/* chapter drawer */
+html.phone .rail { position: fixed; left: var(--col-left); top: var(--top-h); bottom: 0; height: auto; width: min(320px, 86vw); z-index: 40; padding-bottom: calc(var(--bottom-h) + 24px); opacity: 0; visibility: hidden; transform: translateX(-14px); transition: transform .28s var(--ease), opacity .28s var(--ease), visibility .28s; box-shadow: 20px 0 50px rgba(0,0,0,.45); }
+html.phone .rail.open { opacity: 1; visibility: visible; transform: none; }
+html.phone .rail-scrim { position: fixed; top: var(--top-h); bottom: 0; left: var(--col-left); right: var(--col-left); background: rgba(5, 8, 15, .6); z-index: 35; }
+html.phone .rail-nav { display: block; }
+html.phone .rail-ch > button { padding: 11px 10px; }
+html.phone .rail-topics a { padding: 9px 8px; }
+
+/* bottom tab bar */
+html.phone .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 45; bottom: 0; left: var(--col-left); right: var(--col-left); height: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: rgba(13, 19, 33, .95); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.bottom-nav a, .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; color: var(--mut); font-size: .7rem; font-weight: 500; letter-spacing: .01em; -webkit-tap-highlight-color: transparent; }
+.bottom-nav svg { width: 22px; height: 22px; transition: transform .2s var(--ease); }
+.bottom-nav .on { color: var(--wave); }
+.bottom-nav .on svg { transform: translateY(-1px); }
+.bottom-nav a:active svg, .bottom-nav button:active svg { transform: scale(.9); }
+html.phone .toast { bottom: calc(var(--bottom-h) + 16px + env(safe-area-inset-bottom, 0px)); }
+
+/* home */
+html.phone .hero { margin: -20px -16px 0; padding: 44px 16px 36px; }
+html.phone .hero h1 { font-size: 2.55rem; }
+html.phone .hero p.lead { font-size: 1.05rem; }
+html.phone .hero .row .btn { width: 100%; justify-content: center; }
+html.phone .home-grid { grid-template-columns: 1fr; }
+html.phone .path a { grid-template-columns: 42px 1fr; padding: 12px 8px; }
+html.phone .path a .bar { grid-column: 2; }
+html.phone .path .pnum { font-size: 1.6rem; }
+
+/* topic pages */
+html.phone .topic-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+html.phone .skip-top { width: 100%; }
+html.phone .topic-actions { flex-direction: column-reverse; align-items: stretch; }
+html.phone .topic-actions .btn, html.phone .topic-actions .row { width: 100%; justify-content: center; }
+html.phone .topic-actions .row .btn { flex: 1; }
+html.phone .topic-list a, html.phone .topic-list .excl-row { grid-template-columns: 3.2em 1fr; }
+html.phone .topic-list .chip { grid-column: 2; justify-self: start; }
+html.phone .keyeq { grid-template-columns: 1fr; }
+html.phone .stepper { grid-template-columns: 1fr 1fr; }
+html.phone .table-wrap { margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+
+/* simulations: the picture and live equations stay pinned while you use the sliders */
+html.phone .prose .sim-card, html.phone .sim-card { width: auto; margin-left: -6px; margin-right: -6px; overflow: visible; border-radius: 16px; }
+html.phone .sim-top { padding: 12px 14px 2px; }
+html.phone .sim-info { padding: 0 14px 10px; font-size: .84rem; }
+html.phone .sim-view { position: sticky; top: var(--top-h); z-index: 3; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 14px 20px -16px rgba(0,0,0,.8); }
+html.phone .sim-view .sim-eq { border-top: 1px solid var(--line); grid-template-columns: 1fr; gap: 2px; padding: 8px 14px; font-size: .84rem; max-height: 24vh; overflow-y: auto; min-height: 0; }
+html.phone .sim-body { display: block; border-top: 0; }
+html.phone .sim-side { display: grid; grid-template-columns: 1fr; gap: 16px; border: 0; padding: 16px 14px 18px; }
+html.phone .ctl label { font-size: .9rem; }
+html.phone .ctl input[type=range] { height: 34px; }
+html.phone .ctl select { padding: 10px; font-size: .95rem; }
+html.phone .ctl.tog label { padding: 6px 0; }
+html.phone .sim-btns .btn { flex: 1 1 auto; justify-content: center; }
+
+/* touch-sized controls everywhere */
+html.phone .btn { min-height: 44px; }
+html.phone .btn.small { min-height: 38px; }
+html.phone .opt { padding: 12px; min-height: 50px; }
+html.phone .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 12px; }
+html.phone .tabs::-webkit-scrollbar { display: none; }
+html.phone .tabs button { white-space: nowrap; padding: 12px; }
+html.phone .qhead { padding: 14px; gap: 10px; }
+html.phone .answer { padding: 12px 14px 14px; }
+html.phone .reveal { margin: 0 14px 12px; }
+html.phone .choice-grid span { padding: 10px 14px; }
+
+/* quiz + mock paper */
+html.phone .score-big { font-size: 3.4rem; }
+html.phone .paper { padding: 16px 14px; margin: 0 -6px; border-radius: 16px; }
+html.phone .mcq-paper .pq .opts { grid-template-columns: 1fr; margin-left: 0; }
+html.phone .pq-row { grid-template-columns: 2.4em 1fr; }
+html.phone .pq-src { grid-column: 2; }
+html.phone .pq .answer, html.phone .selfmark { margin-left: 0; }
+html.phone .selfmark button { min-width: 38px; min-height: 36px; }
+html.phone .flash { height: 230px; }
 
 /* ---------- print (mock papers) ---------- */
 @media print {
   body { background: #fff; color: #000; font-size: 12pt; }
-  .topbar, .rail, .no-print, .toast, .selfmark, .answer { display: none !important; }
+  .topbar, .rail, .no-print, .toast, .selfmark, .answer, .bottom-nav, .mode-btn { display: none !important; }
+  html.phone body { max-width: none; box-shadow: none; padding: 0; }
   .shell { display: block; }
   main { padding: 0; }
   .paper { border: 0; background: none; padding: 0; color: #000; }

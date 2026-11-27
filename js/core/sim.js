@@ -130,17 +130,21 @@
     const s = { t: 0, _dirty: true };
     (def.controls || []).forEach((c) => { if (c.k) s[c.k] = c.val; });
 
+    const phone = document.documentElement.classList.contains('phone');
     const canvas = h('canvas', { role: 'img', 'aria-label': def.title });
-    const stage = h('div.sim-stage', canvas);
+    const stage = h('div.sim-stage' + (def.pointer ? '.draggable' : ''), canvas);
+    // Draggable sims need every touch; the others let a vertical swipe scroll the page.
+    stage.style.touchAction = def.pointer ? 'none' : 'pan-y';
     const side = h('div.sim-side');
     const eqBox = h('div.sim-eq', { 'aria-live': 'off' });
     const pauseBtn = h('button.btn.small.ghost', { type: 'button' }, 'Pause');
     const resetBtn = h('button.btn.small.ghost', { type: 'button' }, 'Reset');
-    const card = h('section.sim-card',
-      h('div.sim-top', h('h4', def.title), h('span.chip.wave', 'Interactive')),
-      def.info ? h('p.sim-info', def.info) : null,
-      h('div.sim-body', stage, side),
-      def.eq ? eqBox : null);
+    const top = h('div.sim-top', h('h4', def.title), h('span.chip.wave', def.pointer ? (phone ? 'Touch and drag' : 'Drag inside') : 'Interactive'));
+    const info = def.info ? h('p.sim-info', def.info) : null;
+    // Phone: picture + live equations in one pinned panel, sliders underneath.
+    const card = phone
+      ? h('section.sim-card.phone-sim', top, info, h('div.sim-view', stage, def.eq ? eqBox : null), h('div.sim-body', side))
+      : h('section.sim-card', top, info, h('div.sim-body', stage, side), def.eq ? eqBox : null);
     host.replaceWith(card);
 
     const inputs = {};
@@ -190,7 +194,11 @@
     function resize() {
       const w = stage.clientWidth || 600;
       const hh = def.h || 300;
-      H = w < 520 ? Math.round(Math.max(def.hMin || 220, Math.min(hh, w * (def.mobileRatio || 0.95)))) : hh;
+      // On phones keep the pinned picture short enough to leave room for the sliders.
+      const vh = window.innerHeight || 800;
+      H = phone || w < 520
+        ? Math.round(Math.max(def.hMin || 200, Math.min(hh, w * (def.mobileRatio || 0.82), vh * 0.42)))
+        : hh;
       W = w; dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.height = H + 'px'; stage.style.height = H + 'px';

@@ -22,7 +22,7 @@
         h('div.row',
           nx ? h('a.btn.primary', { href: `#/topic/${nx}` }, started ? `Continue with ${nx} ${PS.topics[nx].title}` : 'Start with 13.1 Brownian motion') : h('a.btn.primary', { href: '#/mock' }, 'Take a mock paper'),
           h('a.btn', { href: '#/exam' }, 'How the paper works')),
-        h('p.hint', 'Move your pointer over the waves. Two sources, one pattern: that is interference, Chapter 15.')));
+        h('p.hint', (window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'Touch the waves to move them.' : 'Move your pointer over the waves.') + ' Two sources, one pattern: that is interference, Chapter 15.')));
     page.append(hero);
 
     const tiles = h('div.home-grid',
@@ -62,7 +62,9 @@
     }
     size();
     const ro = new ResizeObserver(size); ro.observe(hero);
-    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width; tmy = (e.clientY - r.top) / r.height; });
+    const steer = (e) => { const r = hero.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width; tmy = (e.clientY - r.top) / r.height; };
+    hero.addEventListener('pointermove', steer);
+    hero.addEventListener('pointerdown', steer);
     function draw() {
       mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
       const sep = 0.08 + 0.12 * my;

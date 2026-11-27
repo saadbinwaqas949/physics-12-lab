@@ -66,18 +66,52 @@
   }
 
   function closeRail() { rail.classList.remove('open'); scrim.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
-  toggle.onclick = () => { const o = !rail.classList.contains('open'); rail.classList.toggle('open', o); scrim.hidden = !o; toggle.setAttribute('aria-expanded', String(o)); };
+  function openRail(o) { rail.classList.toggle('open', o); scrim.hidden = !o; toggle.setAttribute('aria-expanded', String(o)); if (o) rail.scrollTop = 0; }
+  toggle.onclick = () => openRail(!rail.classList.contains('open'));
   scrim.onclick = closeRail;
+  PS.$('.more-btn').onclick = () => openRail(!rail.classList.contains('open'));
+
+  /* ---------- phone mode ----------
+     auto: phone layout up to 900px wide; always phone below 600px (the desktop layout cannot fit);
+     'on' / 'off' are set with the phone button in the top bar. */
+  const root = document.documentElement;
+  const narrowMQ = window.matchMedia('(max-width: 900px)'), tinyMQ = window.matchMedia('(max-width: 599px)');
+  const modeBtn = PS.$('.mode-btn');
+  PS.isPhone = () => { const pref = PS.store.get().layout || 'auto'; return tinyMQ.matches || pref === 'on' || (pref === 'auto' && narrowMQ.matches); };
+  // left edge of the centred phone column, measured without the scrollbar so fixed bars line up with it
+  const placeColumn = () => { if (root.classList.contains('phone')) root.style.setProperty('--col-left', `${Math.max(0, (root.clientWidth - 480) / 2)}px`); else root.style.removeProperty('--col-left'); };
+  window.addEventListener('resize', placeColumn);
+  function applyLayout(rerender) {
+    const on = PS.isPhone(), was = root.classList.contains('phone');
+    root.classList.toggle('phone', on);
+    placeColumn();
+    modeBtn.setAttribute('aria-pressed', String(on));
+    modeBtn.title = on ? 'Phone mode is on (tap to switch it off)' : 'Switch to phone mode';
+    if (rerender && was !== on) { closeRail(); route({ keepScroll: true }); }
+  }
+  modeBtn.onclick = () => {
+    if (tinyMQ.matches) { PS.toast('Phone mode stays on for small screens.'); return; }
+    const on = root.classList.contains('phone');
+    PS.store.get().layout = on ? 'off' : 'on';
+    PS.store.save();
+    applyLayout(true);
+    PS.toast(on ? 'Phone mode off' : 'Phone mode on. Switch back any time with the phone button.');
+  };
+  [narrowMQ, tinyMQ].forEach((mq) => (mq.addEventListener ? mq.addEventListener('change', () => applyLayout(true)) : mq.addListener(() => applyLayout(true))));
 
   PS.refreshRail = () => renderRail(parse());
 
-  function route() {
+  function route(opts) {
     const r = parse();
+    if (opts && opts.keepScroll) r.keepScroll = true;
+    const y = window.scrollY;
     PS.unmountSims();
     if (PS.pages._cleanup) { PS.pages._cleanup(); PS.pages._cleanup = null; }
     closeRail();
     renderRail(r);
-    PS.$$('.topnav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === r.name || (a.dataset.nav === 'learn' && ['chapter', 'topic', 'learn'].includes(r.name))));
+    const section = ['chapter', 'topic', 'learn'].includes(r.name) ? 'learn' : r.name;
+    PS.$$('.topnav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === section));
+    PS.$$('.bottom-nav [data-tab]').forEach((a) => { const on = a.dataset.tab === section || (a.dataset.tab === 'more' && ['formulas', 'exam', 'progress'].includes(section)); a.classList.toggle('on', on); if (a.tagName === 'A') { if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
     main.innerHTML = '';
     const page = h('div.page');
     main.append(page);
@@ -88,15 +122,16 @@
     try { fn(page, r); } catch (e) { console.error(e); page.append(h('p', 'This page failed to load. Go back to the '), h('a', { href: '#/' }, 'home page')); }
     PS.math(page);
     PS.mountSims(page);
-    if (!r.keepScroll) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    window.scrollTo(0, r.keepScroll ? y : 0);
     main.focus({ preventScroll: true });
     const t = { home: 'Physics 12 Lab', learn: 'Study path', chapter: `Chapter ${r.ch}`, topic: r.topic && PS.topics[r.topic] ? `${r.topic} ${PS.topics[r.topic].title}` : 'Topic', practice: 'Book exercises', quiz: 'Quiz', mock: 'Mock paper', formulas: 'Formula sheet', exam: 'Exam guide', progress: 'Progress' }[r.name];
     document.title = t && r.name !== 'home' ? `${t} · Physics 12 Lab` : 'Physics 12 Lab';
   }
   PS.rerender = () => route();
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => route());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRail(); });
 
   if (PS.guard.blocked.length) console.warn(`[exclusion guard] ${PS.guard.blocked.length} item(s) were blocked during load`, PS.guard.blocked);
+  applyLayout(false);
   route();
 })();
