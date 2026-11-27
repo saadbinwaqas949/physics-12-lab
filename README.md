@@ -43,6 +43,10 @@ node tests/verify-exclusions.js
 
 Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data); the dashboard is at https://saad949.goatcounter.com. Each page is counted separately, e.g. `/physics-12-lab/topic/14.3`, and all mock papers are grouped as `/physics-12-lab/mock/paper`. Visits from `localhost` are not counted. To use a different GoatCounter site, change the `data-goatcounter` address near the end of `index.html`.
 
+## Publishing an update
+
+Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=5`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=5` with `?v=6`) so students' browsers fetch the new files instead of using an old cached copy.
+
 ## Running locally
 
 No build step. Either double-click `index.html`, or serve the folder:

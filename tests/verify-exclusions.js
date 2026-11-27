@@ -7,7 +7,7 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"/g)].map((m) => m[1]).filter((s) => !/pages\/|app\.js/.test(s));
+const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"/g)].map((m) => m[1].split('?')[0]).filter((s) => !/pages\/|app\.js/.test(s));
 
 // minimal browser stubs (content files only need these at load time)
 const store = {};
@@ -134,7 +134,7 @@ let tErr = 0, simCount = 0;
 Object.values(PS.topics).forEach((t) => {
   if (t.excluded) { if (t.check && t.check.length) { fail(`removed topic ${t.id} has check questions`); tErr++; } return; }
   if (!t.body) { fail(`topic ${t.id} has no explanation`); tErr++; return; }
-  const sims = [...t.body.matchAll(/data-sim="([^"]+)"/g)].map((m) => m[1]);
+  const sims = [...t.body.matchAll(/data-sim="([^"]+)"/g)].map((m) => m[1].split('?')[0]);
   if (!sims.length) { fail(`topic ${t.id} has no interactive simulation`); tErr++; }
   sims.forEach((s) => { if (!PS.sims[s]) { fail(`topic ${t.id} references missing sim ${s}`); tErr++; } });
   simCount += sims.length;
