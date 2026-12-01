@@ -42,8 +42,27 @@
       if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
     },
     text(g, s, x, y, col = C.fg2, size = 13, align = 'left', base = 'middle', weight = '500') {
-      g.save(); g.fillStyle = col; g.font = `${weight} ${size}px "IBM Plex Sans", system-ui, sans-serif`;
-      g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); g.restore();
+      s = String(s);
+      const font = (sz) => `${weight} ${sz}px "IBM Plex Sans", system-ui, sans-serif`;
+      g.save(); g.fillStyle = col; g.textBaseline = base;
+      if (/[A-Za-zΑ-ω]_\{?[A-Za-z0-9]/.test(s) || s.includes('$')) {
+        // "X_L", "V_{rms}" or "$X_L$": draw the part after _ as a real subscript
+        const parts = [];
+        const clean = s.replace(/\$/g, '');
+        const re = /_\{([^}]*)\}|_([A-Za-z0-9]+)/g;
+        let last = 0, m;
+        while ((m = re.exec(clean))) { if (m.index > last) parts.push([clean.slice(last, m.index), false]); parts.push([m[1] || m[2], true]); last = re.lastIndex; }
+        if (last < clean.length) parts.push([clean.slice(last), false]);
+        const subSize = Math.round(size * 0.72);
+        const widths = parts.map(([t, sub]) => { g.font = font(sub ? subSize : size); return g.measureText(t).width; });
+        const total = widths.reduce((a, b) => a + b, 0);
+        let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+        g.textAlign = 'left';
+        parts.forEach(([t, sub], i) => { g.font = font(sub ? subSize : size); g.fillText(t, cx, sub ? y + size * 0.3 : y); cx += widths[i]; });
+      } else {
+        g.font = font(size); g.textAlign = align; g.fillText(s, x, y);
+      }
+      g.restore();
     },
     /** axes box with optional labels; returns mapping helpers */
     axes(g, box, xr, yr, opt = {}) {
@@ -140,7 +159,7 @@
     const pauseBtn = h('button.btn.small.ghost', { type: 'button' }, 'Pause');
     const resetBtn = h('button.btn.small.ghost', { type: 'button' }, 'Reset');
     const top = h('div.sim-top', h('h4', def.title), h('span.chip.wave', def.pointer ? (phone ? 'Touch and drag' : 'Drag inside') : 'Interactive'));
-    const info = def.info ? h('p.sim-info', def.info) : null;
+    const info = def.info ? h('p.sim-info', { html: def.info }) : null;
     // Phone: picture + live equations in one pinned panel, sliders underneath.
     const card = phone
       ? h('section.sim-card.phone-sim', top, info, h('div.sim-view', stage, def.eq ? eqBox : null), h('div.sim-body', side))
@@ -150,23 +169,23 @@
     const inputs = {};
     (def.controls || []).forEach((c) => {
       if (c.type === 'select') {
-        const sel = h('select', { 'aria-label': c.label }, c.options.map((o) => h('option', { value: o[0] }, o[1])));
+        const sel = h('select', { 'aria-label': c.label.replace(/\$/g, '') }, c.options.map((o) => h('option', { value: o[0] }, o[1])));
         sel.value = c.val;
         sel.onchange = () => { s[c.k] = isNaN(+sel.value) ? sel.value : +sel.value; changed(c); };
-        side.append(h('div.ctl', h('label', c.label), sel));
+        side.append(h('div.ctl', h('label', { html: c.label }), sel));
         inputs[c.k] = sel;
       } else if (c.type === 'toggle') {
         const cb = h('input', { type: 'checkbox' }); cb.checked = !!c.val;
         cb.onchange = () => { s[c.k] = cb.checked; changed(c); };
-        side.append(h('div.ctl.tog', h('label', cb, ' ', c.label)));
+        side.append(h('div.ctl.tog', h('label', cb, ' ', h('span', { html: c.label }))));
         inputs[c.k] = cb;
       } else if (c.type === 'button') {
         // gathered into button row below
       } else {
         const out = h('output', fmtVal(c, c.val));
-        const r = h('input', { type: 'range', min: c.min, max: c.max, step: c.step || 1, value: c.val, 'aria-label': c.label });
+        const r = h('input', { type: 'range', min: c.min, max: c.max, step: c.step || 1, value: c.val, 'aria-label': c.label.replace(/\$/g, '') });
         r.oninput = () => { s[c.k] = +r.value; out.textContent = fmtVal(c, +r.value); changed(c); };
-        side.append(h('div.ctl', h('label', h('span', c.label), out), r));
+        side.append(h('div.ctl', h('label', h('span', { html: c.label }), out), r));
         inputs[c.k] = { el: r, out, c };
       }
     });
@@ -176,6 +195,7 @@
     if (def.tick) row.append(pauseBtn);
     row.append(resetBtn);
     side.append(row);
+    PS.math(top); if (info) PS.math(info); PS.math(side); // labels and notes may contain maths such as $X_L$
 
     /** let sims set a control programmatically (presets) */
     const api = {

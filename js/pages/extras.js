@@ -75,6 +75,8 @@
       h('h3', 'Timing'),
       h('p', 'Boards usually give about 20 minutes for the objective part and the rest of the time for the subjective part. The mock paper clock uses 20 minutes and 2 hours 40 minutes. Budget roughly 3 minutes per short question and 25 minutes per Part III question, and keep 10 minutes to check.'));
 
+    wrap.append(comboSection());
+
     wrap.append(h('h2', 'Removed syllabus'),
       h('p', 'The board has removed the following. They are still printed in the textbook. On this site they are struck through in the chapter lists, and a safeguard in the code blocks every one of them from the exercises, quizzes and mock papers.'));
     const rows = PS.chapters.map((c) => {
@@ -85,12 +87,104 @@
       return `<tr><td>${c.n}</td><td>${tps.concat(ex).join('<br>')}</td><td>${qs.join('<br>')}</td></tr>`;
     }).join('');
     wrap.append(h('div.table-wrap', { html: `<table><thead><tr><th>Ch</th><th>Topics and examples removed</th><th>Exercise questions removed</th></tr></thead><tbody>${rows}</tbody></table>` }));
-    wrap.append(h('div.callout.warn', h('span.ct', 'Also left out on this site, to be safe'),
-      h('p', 'These book questions are not on the board list, but they are entirely about a removed topic, so they are kept out too:'),
-      h('ul', Object.keys(E.BY_TOPIC).map((id) => { const [ch, t, n] = id.split('-'); return h('li', `${E.TYPES[t]} ${ch}.${n}: ${E.BY_TOPIC[id]}`); })),
-      h('p.mut', 'Note: the board list numbers the chapter 17 items as 17.10 RC-series, 17.11 RL-series and 17.12 Rectification. In the current textbook Rectification is section 17.14 (17.12 is the RLC-series circuit, which is still in the syllabus). Topics are matched by name.')));
+    wrap.append(h('div.callout.exam', h('span.ct', 'Still in the exam, even though their topic was removed'),
+      h('p', 'The board removed these topics but did NOT remove these book questions, so they can still be asked. They are included in the exercises, quizzes and mock papers. Learn their answers even if you skip the topic:'),
+      h('ul', Object.keys(E.KEPT).map((id) => { const [ch, t, n] = id.split('-'); const label = id === '19-MCQ-10' ? 'MCQ 19.9 (the second one printed with this number)' : `${E.TYPES[t]} ${ch}.${n}`; return h('li', h('a', { href: `#/practice/${ch}/${t}` }, label), `: ${E.KEPT[id]}`); })),
+      h('p.mut', 'Note: the book prints two MCQs numbered 19.9. The board\'s 19.9 is taken to be the radioactive-tracer MCQ (its topic, 19.6, is also removed); the second one, on fission, is kept. The board list numbers the chapter 17 items as 17.10 RC-series, 17.11 RL-series and 17.12 Rectification; in the current textbook Rectification is section 17.14 (17.12 is the RLC-series circuit, which is still in the syllabus).')));
     page.append(wrap);
   };
+
+  /* ---------- recommended chapter combinations ----------
+     For any set of studied chapters, count the marks the paper pattern GUARANTEES can be attempted
+     from them (assuming you can answer what you studied):
+       MCQs   2 per chapter 13–20, 1 for chapter 21
+       Q.2–4  parts available from studied chapters, capped at the number you must attempt
+       Q.5–9  a question is safe only if ALL its chapters are studied (part (a) and (b) may come
+              from either chapter of the pair); at most 3 are attempted
+     Study effort = reading time of the topics + about 4 minutes per book question to practise. */
+  const CHS = [13, 14, 15, 16, 17, 18, 19, 20, 21];
+  const PAIRS = [[5, [13, 14]], [6, [15, 16]], [7, [17]], [8, [18, 19]], [9, [20, 21]]];
+  PS.comboScore = function (set) {
+    const has = (c) => set.includes(c);
+    const mcq = CHS.reduce((a, c) => a + (has(c) ? (c === 21 ? 1 : 2) : 0), 0);
+    const part = (chs, each, att) => Math.min(att, each * chs.filter(has).length) * 2;
+    const q2 = part([13, 14, 15], 4, 8), q3 = part([16, 17, 18], 4, 8), q4 = part([19, 20, 21], 3, 6);
+    const safe = PAIRS.filter(([, chs]) => chs.every(has)).map(([q]) => q);
+    const p3 = Math.min(3, safe.length) * 8;
+    return { mcq, q2, q3, q4, short: q2 + q3 + q4, safe, p3, total: mcq + q2 + q3 + q4 + p3 };
+  };
+  function effort(set) {
+    return set.reduce((a, c) => a + PS.allowedTopics(c).reduce((m, t) => m + (t.mins || 10), 0) + 4 * PS.bank.of(c, ['MCQ', 'SAQ', 'CRQ', 'CQ', 'NP'], 'combo').filter((q) => q.src === 'book').length, 0);
+  }
+  function allCombos() {
+    const out = [];
+    for (let m = 1; m < 512; m++) { const set = CHS.filter((c, i) => (m >> i) & 1); out.push({ set, effort: effort(set), ...PS.comboScore(set) }); }
+    return out;
+  }
+  const hours = (min) => `about ${Math.round(min / 60)} hours`;
+  const chName = (c) => `${c} ${PS.chapter(c).title}`;
+
+  function comboCard(r) {
+    const skipped = CHS.filter((c) => !r.set.includes(c));
+    return h('div.combo',
+      h('div.combo-chs', r.set.map((c) => h('span.chip.leaf', { title: PS.chapter(c).title }, `Ch ${c}`)), skipped.map((c) => h('span.chip.skip', { title: `Skip ${PS.chapter(c).title}` }, `Ch ${c}`))),
+      h('p.combo-score', h('b', `${r.total}/85 marks within reach`), h('span.mut', `, ${hours(r.effort)} of study`)),
+      h('p.mut.combo-break', `MCQs ${r.mcq}/17, short questions ${r.short}/44, long questions ${r.p3}/24 (${r.safe.length ? 'safe: ' + r.safe.map((q) => 'Q.' + q).join(', ') : 'no Part III question fully covered'})`));
+  }
+
+  function comboSection() {
+    const box = h('section');
+    const combos = allCombos();
+    const pick = (target, n) => combos.filter((r) => r.total >= target).sort((a, b) => a.effort - b.effort || b.total - a.total).slice(0, n);
+    const allNine = combos.find((r) => r.set.length === 9);
+    const dropOne = combos.filter((r) => r.set.length === 8).sort((a, b) => b.total - a.total || a.effort - b.effort).slice(0, 3);
+    const levels = [
+      { name: 'Just to pass', target: 46, color: 'rose', text: 'The pass mark is 33% of the whole subject (theory and practical together). These combinations put at least 46 of the 85 theory marks within reach, so even answering only two-thirds of those correctly, plus your practical marks, clears the pass line with room to spare.', list: pick(46, 3) },
+      { name: 'Average', target: 62, color: 'signal', text: 'About three-quarters of the paper within reach: a solid, comfortable result without studying every chapter.', list: pick(62, 3) },
+      { name: 'Best', target: 85, color: 'leaf', text: 'Study all nine chapters. That is the only way every question in the paper is open to you, including all five Part III questions to choose from. If you truly must drop one chapter, these lose the least:', list: [allNine], extra: dropOne },
+    ];
+    box.append(h('h2#combos', 'Recommended chapter combinations'),
+      h('p', 'Not every student can study everything. Because of the choices built into the paper (8 of 12, 8 of 12, 6 of 9 short questions, and 3 of 5 long questions), some chapter combinations reach a target with far less work than others. Each combination below is the least study needed for its level, worked out from the paper pattern.'),
+      h('div.callout.idea', h('span.ct', 'How the marks are counted'), h('ul',
+        h('li', 'MCQs: 2 from each of chapters 13 to 20, 1 from chapter 21.'),
+        h('li', 'Short questions: every chapter you study gives you 4 parts (3 in Q.4), up to the number you must attempt.'),
+        h('li', { html: 'Long questions: a Part III question is only <b>safe</b> if you studied <b>both</b> of its chapters, because part (a) and part (b) can come from either one. Q.7 needs only chapter 17.' }),
+        h('li', '"Within reach" assumes you can answer what you studied. Aim higher than the minimum: nobody gets every answer right.'),
+        h('li', 'Study hours are a rough guide for comparing combinations: the reading time of the topics plus a few minutes to practise each book question. Your own time will differ.'))));
+    levels.forEach((L) => {
+      const sec = h('div.combo-level', h('h3', h('span.chip.' + L.color, L.name), ' ', L.target === 85 ? 'all 85 marks' : `at least ${L.target}/85 within reach`), h('p', L.text));
+      L.list.forEach((r) => sec.append(comboCard(r)));
+      if (L.extra) { sec.append(h('p.mut', 'Dropping one chapter:')); L.extra.forEach((r) => sec.append(comboCard(r))); }
+      box.append(sec);
+    });
+    box.append(h('div.callout.warn', h('span.ct', 'Before you skip a chapter'), h('ul',
+      h('li', 'MCQs come from the whole book, so every skipped chapter costs you its 2 MCQs.'),
+      h('li', 'A skipped chapter also removes your choice: in Part II you must then answer every part from the chapters you did study.'),
+      h('li', 'Chapter 17 (AC) alone supports a whole long question (Q.7). It is long, but it is the safest single investment.'))));
+
+    // build-your-own
+    const picks = new Set();
+    const out = h('div.combo-out');
+    const grid = h('div.choice-grid', CHS.map((c) => {
+      const cb = h('input', { type: 'checkbox', value: c });
+      cb.onchange = () => { cb.checked ? picks.add(c) : picks.delete(c); update(); };
+      return h('label', cb, h('span', chName(c)));
+    }));
+    function update() {
+      const set = CHS.filter((c) => picks.has(c));
+      out.innerHTML = '';
+      if (!set.length) { out.append(h('p.mut', 'Tick the chapters you plan to study.')); return; }
+      const r = { set, effort: effort(set), ...PS.comboScore(set) };
+      out.append(comboCard(r));
+      const tips = [];
+      PAIRS.forEach(([q, chs]) => { const got = chs.filter((c) => picks.has(c)); if (got.length && got.length < chs.length) tips.push(`Add chapter ${chs.find((c) => !picks.has(c))} to make Q.${q} safe (+8 marks if you have fewer than 3 safe questions).`); });
+      if (r.safe.length < 3) tips.push(`You have ${r.safe.length} safe Part III question${r.safe.length === 1 ? '' : 's'}; you need 3 to aim for all 24 long-question marks.`);
+      if (tips.length) out.append(h('ul.mut', tips.map((t) => h('li', t))));
+    }
+    update();
+    box.append(h('h3', 'Build your own combination'), h('p', 'Tick the chapters you plan to study to see how many marks they put within reach and which long questions become safe.'), grid, out);
+    return box;
+  }
 
   /* ---------- progress ---------- */
   PS.pages.progress = function (page) {

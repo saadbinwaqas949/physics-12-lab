@@ -66,10 +66,17 @@
 
     if (t.excluded) {
       wrap.append(h('div.topic-head', h('div', h('span.tnum', t.id), h('h1', t.title)), h('span.chip.rose', 'Removed from the exam')));
+      const kept = PS.bank.byTopic(t.id).filter((q) => q.src === 'book');
       wrap.append(h('div.callout.warn', h('span.ct', 'The board has removed this topic'),
-        h('p', 'It is still printed in your book, but no question from it will appear in your paper. Nothing from this topic is used in the exercises, quizzes or mock papers on this site.'),
+        h('p', kept.length
+          ? 'It is still printed in your book and the topic itself will not be examined. But the board did not remove the book question(s) listed below, so those can still be asked. Learn their answers.'
+          : 'It is still printed in your book, but the board has removed it and none of its exercise questions are left in the syllabus. Nothing from this topic is used in the exercises, quizzes or mock papers on this site.'),
         h('p', 'If you are short on time, move on. If you are curious, the note below explains the idea, because some of it helps you understand the topics that are in the exam.')));
-      if (t.body) { wrap.append(h('div.callout.bonus', h('span.ct', 'Optional reading (not examined)'), h('div', { html: t.body }))); }
+      if (kept.length) {
+        wrap.append(h('div.callout.exam', h('span.ct', 'Book questions from this topic that are still in the exam'),
+          h('ul', kept.map((q) => h('li', h('a', { href: `#/practice/${q.ch}/${q.type}` }, `${PS.EXCL.TYPES[q.type]} ${q.n}`), ': ', h('span', { html: shorten(q.q) }))))));
+      }
+      if (t.body) { wrap.append(h('div.callout.bonus', h('span.ct', kept.length ? 'Background for the question(s) above' : 'Optional reading (not examined)'), h('div', { html: t.body }))); }
       wrap.append(h('div.topic-actions', h('div.row', prevId ? h('a.btn.ghost', { href: `#/topic/${prevId}` }, 'Previous') : null),
         h('a.btn.primary', { href: nextHref }, nextId ? `Next: ${nextId} ${PS.topics[nextId].title}` : 'Go to the book exercises')));
       page.append(wrap);

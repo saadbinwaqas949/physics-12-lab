@@ -1,5 +1,5 @@
 /* Chapter 20 question bank. Board-removed: MCQ 20.1, 20.2, 20.6, 20.9; SAQ 20.1, 20.6; CRQ 20.1, 20.4, 20.5, 20.6; CQ 20.4, 20.5.
-   Also left out: SAQ 20.5 and 20.7 (both about CT scanning — topic removed). */
+   SAQ 20.5 and 20.7 are NOT on the board list, so they are included. */
 (function () {
   const R = String.raw;
   window.PS.addQuestions(20, [
@@ -36,5 +36,8 @@
     { id: '20-X-SAQ-2', type: 'SAQ', topic: '20.3', src: 'site', q: 'How do the tube voltage and the filament current affect the X-rays produced?', ans: R`<p>The tube voltage sets the energy of the electrons and so the maximum photon energy and penetrating power (quality): higher kV gives shorter $\lambda_{min}$, harder X-rays. The filament (tube) current sets the number of electrons per second and so the number of X-ray photons (intensity), without changing their wavelengths.</p>` },
     { id: '20-X-SAQ-3', type: 'SAQ', topic: '20.1', src: 'site', q: 'Why is ultrasound considered safer than X-rays for scanning a foetus?', ans: R`<p>Ultrasound is a mechanical sound wave of low energy; it does not ionise atoms or damage DNA. X-rays are ionising electromagnetic radiation that can damage dividing cells, which is especially risky for a developing foetus.</p>` },
     { id: '20-X-SAQ-4', type: 'SAQ', topic: '20.3', src: 'site', q: 'Why is the target of an X-ray tube made of tungsten?', ans: R`<p>Tungsten has a high atomic number, so it produces X-rays efficiently, and a very high melting point (3400 °C), so it can withstand the intense heat produced (over 99% of the electrons' energy becomes heat).</p>` },
+    /* Not on the board's list, so kept even though topic 20.4 (CT scanning) is removed */
+    { id: '20-SAQ-5', type: 'SAQ', n: '20.5', topic: '20.4', src: 'book', q: 'State one major difference between a CT scan and a standard X-ray image.', ans: R`<p>A standard X-ray gives a single flat (2-D) shadow image in which organs lying one behind another overlap. A CT scan takes X-ray readings from many angles around the body and uses a computer to build cross-sectional slices (and a 3-D image), so organs are seen separately without overlap and soft-tissue detail is much better.</p>` },
+    { id: '20-SAQ-7', type: 'SAQ', n: '20.7', topic: '20.4', src: 'book', q: 'What does the abbreviation "CT" stand for, and how does it improve imaging?', ans: R`<p>CT stands for <b>Computed Tomography</b> (tomography = imaging by slices). An X-ray tube and detectors rotate around the patient, recording absorption from hundreds of directions through one slice; a computer reconstructs a cross-sectional image of that slice, and slices are stacked into a 3-D picture. This removes the overlapping of organs seen in a plain X-ray and shows small differences in tissue density clearly.</p>` },
   ]);
 })();

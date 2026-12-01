@@ -22,16 +22,14 @@
     wrap.append(tabs);
 
     const removed = (PS.EXCL.BOARD[c.n] || {})[tab] || [];
-    const extraRemoved = Object.keys(PS.EXCL.BY_TOPIC).filter((id) => id.startsWith(`${c.n}-${tab}-`));
-    if (removed.length || extraRemoved.length) {
+    if (removed.length) {
       wrap.append(h('div.removed-box', { html:
-        `<b>Removed by the board:</b> ${PS.EXCL.TYPES[tab]} ${removed.map((n) => `${c.n}.${n}`).join(', ') || 'none'}.` +
-        (extraRemoved.length ? ` Also left out here because the topic is removed: ${extraRemoved.map((id) => `${c.n}.${id.split('-')[2]}`).join(', ')}.` : '') +
-        ' These are not shown and never appear in quizzes or mock papers.' }));
+        `<b>Removed by the board:</b> ${PS.EXCL.TYPES[tab]} ${removed.map((n) => `${c.n}.${n}`).join(', ')}.` +
+        ' These are not shown and never appear in quizzes or mock papers. Every other question of this exercise is below.' }));
     }
 
     const list = PS.bank.of(c.n, tab, 'exercises');
-    const book = list.filter((q) => q.src === 'book');
+    const book = list.filter((q) => q.src === 'book').sort((a, b) => +a.id.split('-')[2] - +b.id.split('-')[2]);
     const extra = list.filter((q) => q.src !== 'book');
     const render = (q, i) => (tab === 'MCQ' ? PS.mcqCard(q, q.src === 'book' ? q.n : `E${i + 1}`, { meta: meta(q) }) : openCard(q, q.src === 'book' ? q.n : `E${i + 1}`));
     if (!book.length) wrap.append(h('p.mut', tab === 'CQ' && c.n === 15 ? 'The textbook has no comprehensive questions for this chapter. Use the extra long questions below; they come straight from the chapter text and are the kind the board asks.' : 'No allowed book questions of this type.'));
@@ -57,7 +55,8 @@
 
   function meta(q) {
     const t = PS.topics[[].concat(q.topic)[0]];
-    return h('div.qmeta', q.src === 'book' ? h('span.chip.signal', 'Book') : h('span.chip', q.src === 'text' ? 'Extra (from the text)' : 'Extra'), t ? h('a.chip', { href: `#/topic/${t.id}` }, `Topic ${t.id}`) : null);
+    return h('div.qmeta', q.src === 'book' ? h('span.chip.signal', 'Book') : h('span.chip', q.src === 'text' ? 'Extra (from the text)' : 'Extra'), t ? h('a.chip', { href: `#/topic/${t.id}` }, `Topic ${t.id}`) : null,
+      t && t.excluded ? h('span.chip.signal', { title: 'The board removed this topic but not this question' }, 'Topic removed, question still in exam') : null);
   }
 
   /** Card for written-answer questions: question, then a button to reveal the model answer. */

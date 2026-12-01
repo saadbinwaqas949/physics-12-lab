@@ -384,10 +384,20 @@ $$P=\frac{F}{L^2}=\frac{Nm\langle v_x^2\rangle}{L^3}=\frac{Nm\langle v_x^2\rangl
 $$\boxed{P=\frac13\,\frac{Nm}{V}\,\langle v^2\rangle \quad\text{or}\quad PV=\frac13 Nm\langle v^2\rangle}$$</div>
 </div>
 
-<h3>Writing it with density</h3>
-<p>$Nm$ is the total mass of gas, so $Nm/V=\rho$ (density):</p>
-$$P=\frac13\rho\langle v^2\rangle \qquad\Rightarrow\qquad v_{rms}=\sqrt{\langle v^2\rangle}=\sqrt{\frac{3P}{\rho}}$$
-<p>$v_{rms}$ (root-mean-square speed) means: square every speed, take the mean, then take the square root. It is a kind of average speed that is natural here because pressure depends on $v^2$.</p>
+<h3>Writing it with density, and getting $v_{rms}$</h3>
+<div class="deriv">
+<div class="step"><b>Step 1: bring in density.</b> $N$ molecules each of mass $m$ have total mass $Nm$. Density is mass per volume, so
+$$\rho=\frac{Nm}{V}$$</div>
+<div class="step"><b>Step 2: substitute.</b> In $P=\dfrac13\cdot\dfrac{Nm}{V}\cdot\langle v^2\rangle$, the group $\dfrac{Nm}{V}$ is just $\rho$:
+$$P=\frac13\rho\langle v^2\rangle$$</div>
+<div class="step"><b>Step 3: make $\langle v^2\rangle$ the subject.</b> Multiply both sides by 3:
+$$3P=\rho\langle v^2\rangle$$
+then divide both sides by $\rho$:
+$$\langle v^2\rangle=\frac{3P}{\rho}$$</div>
+<div class="step"><b>Step 4: take the square root.</b> The square root of the mean of the squares is, by definition, the root-mean-square speed:
+$$v_{rms}=\sqrt{\langle v^2\rangle}=\sqrt{\frac{3P}{\rho}}$$</div>
+</div>
+<p><b>What "root-mean-square" means, with numbers.</b> Suppose three molecules move at 1, 2 and 3 m/s. Square each speed: 1, 4, 9. Take the mean: $(1+4+9)/3=4.67$. Take the square root: $\sqrt{4.67}=2.16$ m/s. That is $v_{rms}$. (The ordinary average would be 2 m/s; squaring first gives the fast molecules more weight.) We use it here because pressure depends on $v^2$, not on $v$.</p>
 <p>Another useful form uses $n=N/V$, the number of molecules per unit volume: $P=\tfrac13 nm\langle v^2\rangle$.</p>
 
 <div class="callout idea"><span class="ct">What the formula tells you</span>
@@ -399,13 +409,17 @@ $$P=\frac13\rho\langle v^2\rangle \qquad\Rightarrow\qquad v_{rms}=\sqrt{\langle 
 
 <div class="example"><div class="ex-q"><b>Worked example.</b> At STP, nitrogen has density $1.25\ \text{kg m}^{-3}$ and pressure $1.01\times10^5$ Pa. Find the rms speed of its molecules.</div>
 <details><summary>Show solution</summary><div class="ex-a">
-$$v_{rms}=\sqrt{\frac{3P}{\rho}}=\sqrt{\frac{3\times1.01\times10^5}{1.25}}=\sqrt{2.42\times10^5}=492\ \text{m s}^{-1}$$
+<p>Write the formula: $v_{rms}=\sqrt{\dfrac{3P}{\rho}}$.</p>
+<p>Substitute: $v_{rms}=\sqrt{\dfrac{3\times1.01\times10^5}{1.25}}$.</p>
+<p>Top line first: $3\times1.01\times10^5=3.03\times10^5$. Divide: $\dfrac{3.03\times10^5}{1.25}=2.42\times10^5$.</p>
+<p>Square root: $\sqrt{2.42\times10^5}=492\ \text{m s}^{-1}$.</p>
 <p>Nearly 500 m/s, faster than a jet airliner, yet the molecules hardly get anywhere because they collide constantly.</p></div></details></div>
 
 <div class="example"><div class="ex-q"><b>Worked example.</b> Find the rms speed of hydrogen molecules at STP. Density of hydrogen $=8.957\times10^{-2}\ \text{kg m}^{-3}$; standard pressure is 76 cm of mercury ($\rho_{Hg}=13600\ \text{kg m}^{-3}$, $g=9.8\ \text{m s}^{-2}$).</div>
 <details><summary>Show solution</summary><div class="ex-a">
-<p>$P=h\rho_{Hg} g = 0.76\times13600\times9.8=1.013\times10^5$ Pa.</p>
-$$v_{rms}=\sqrt{\frac{3P}{\rho}}=\sqrt{\frac{3\times1.013\times10^5}{8.957\times10^{-2}}}=1.84\times10^3\ \text{m s}^{-1}$$</div></details></div>
+<p><b>Pressure first.</b> 76 cm $=0.76$ m of mercury, so $P=h\rho_{Hg} g = 0.76\times13600\times9.8=1.013\times10^5$ Pa.</p>
+<p><b>Then the speed.</b> $v_{rms}=\sqrt{\dfrac{3P}{\rho}}=\sqrt{\dfrac{3\times1.013\times10^5}{8.957\times10^{-2}}}=\sqrt{\dfrac{3.039\times10^5}{8.957\times10^{-2}}}=\sqrt{3.39\times10^6}$</p>
+<p>$v_{rms}=1.84\times10^3\ \text{m s}^{-1}$</p></div></details></div>
 
 <div data-sim="gasbox"></div>`,
       keyEq: [[R`P=\tfrac13\rho\langle v^2\rangle`, 'pressure from kinetic theory'], [R`PV=\tfrac13Nm\langle v^2\rangle`, 'same, with volume'], [R`v_{rms}=\sqrt{3P/\rho}`, 'rms speed from P and ρ']],
@@ -426,14 +440,27 @@ $$v_{rms}=\sqrt{\frac{3P}{\rho}}=\sqrt{\frac{3\times1.013\times10^5}{8.957\times
 <h2>Joining kinetic theory to the gas law</h2>
 <p>We have two equations for the same gas:</p>
 $$PV=\tfrac13 Nm\langle v^2\rangle \quad\text{(kinetic theory)}\qquad\qquad PV=NkT \quad\text{(ideal gas law)}$$
-<p>Here $k=1.38\times10^{-23}\ \text{J K}^{-1}$ is the <b>Boltzmann constant</b> ($k=R/N_A$, the gas constant per molecule) and $T$ is absolute temperature in kelvin.</p>
+<p>Here $k=1.38\times10^{-23}\ \text{J K}^{-1}$ is the <b>Boltzmann constant</b> and $T$ is absolute temperature in kelvin.</p>
 
+<h3>Where $PV=NkT$ comes from</h3>
 <div class="deriv">
-<div class="step"><b>Step 1.</b> Equate the right-hand sides: $\tfrac13Nm\langle v^2\rangle = NkT$, so $\tfrac13 m\langle v^2\rangle = kT$.</div>
-<div class="step"><b>Step 2.</b> Multiply both sides by $\tfrac32$:
-$$\frac12 m\langle v^2\rangle=\frac32kT$$</div>
-<div class="step"><b>Step 3.</b> The left side is the average translational kinetic energy of one molecule:
-$$\boxed{\langle K.E\rangle=\frac12m\langle v^2\rangle=\frac32kT}$$</div>
+<div class="step"><b>Step 1.</b> The ideal gas equation for $n$ moles is $PV=nRT$, with $R=8.314\ \text{J mol}^{-1}\text{K}^{-1}$.</div>
+<div class="step"><b>Step 2.</b> One mole contains $N_A=6.02\times10^{23}$ molecules, so $N$ molecules are $n=\dfrac{N}{N_A}$ moles. Substitute:
+$$PV=\frac{N}{N_A}RT=N\left(\frac{R}{N_A}\right)T$$</div>
+<div class="step"><b>Step 3.</b> The bracket is the gas constant for one molecule, the Boltzmann constant: $k=\dfrac{R}{N_A}=\dfrac{8.314}{6.02\times10^{23}}=1.38\times10^{-23}\ \text{J K}^{-1}$. So
+$$PV=NkT$$</div>
+</div>
+
+<h3>Average translational K.E.</h3>
+<div class="deriv">
+<div class="step"><b>Step 1: both equations have the same left side $PV$,</b> so their right sides are equal:
+$$\tfrac13Nm\langle v^2\rangle = NkT$$</div>
+<div class="step"><b>Step 2: cancel $N$</b> (it appears on both sides):
+$$\tfrac13 m\langle v^2\rangle = kT$$</div>
+<div class="step"><b>Step 3: we want $\tfrac12m\langle v^2\rangle$</b> (the form of kinetic energy). To turn $\tfrac13$ into $\tfrac12$, multiply both sides by $\tfrac32$, because $\tfrac32\times\tfrac13=\tfrac12$:
+$$\frac32\times\frac13 m\langle v^2\rangle=\frac32kT\quad\Rightarrow\quad\frac12 m\langle v^2\rangle=\frac32kT$$</div>
+<div class="step"><b>Step 4.</b> The left side is the average translational kinetic energy of one molecule:
+$$\boxed{\langle \text{K.E.}\rangle=\frac12m\langle v^2\rangle=\frac32kT}$$</div>
 </div>
 
 <h2>What this result means</h2>
@@ -445,21 +472,44 @@ $$\boxed{\langle K.E\rangle=\frac12m\langle v^2\rangle=\frac32kT}$$</div>
 
 <div data-sim="kemix"></div>
 
-<h2>The rms speed formula</h2>
-<p>From $\tfrac12m\langle v^2\rangle=\tfrac32kT$:</p>
-$$v_{rms}=\sqrt{\frac{3kT}{m}}=\sqrt{\frac{3RT}{M}}$$
-<p>where $M$ is the molar mass in kg/mol. Two key proportionalities follow:</p>
-<ul><li>$v_{rms}\propto\sqrt{T}$: four times the temperature gives twice the rms speed.</li>
-<li>$v_{rms}\propto 1/\sqrt{m}$: at the same temperature lighter molecules move faster. For O₂ (M = 32) and H₂ (M = 2): $v_{O_2}:v_{H_2}=\sqrt{2}:\sqrt{32}=1:4$.</li></ul>
+<h2>The rms speed formula, step by step</h2>
+<p>Start from the result we just proved and make $v$ the subject.</p>
+<div class="deriv">
+<div class="step"><b>Step 1: start.</b>
+$$\frac12m\langle v^2\rangle=\frac32kT$$</div>
+<div class="step"><b>Step 2: clear the fractions.</b> Multiply both sides by 2:
+$$m\langle v^2\rangle=3kT$$</div>
+<div class="step"><b>Step 3: get $\langle v^2\rangle$ alone.</b> Divide both sides by $m$:
+$$\langle v^2\rangle=\frac{3kT}{m}$$</div>
+<div class="step"><b>Step 4: take the square root of both sides.</b> $\sqrt{\langle v^2\rangle}$ is the root of the mean of the squared speeds, which is exactly $v_{rms}$:
+$$v_{rms}=\sqrt{\langle v^2\rangle}=\sqrt{\frac{3kT}{m}}$$</div>
+<div class="step"><b>Step 5: the "per mole" form.</b> Multiply the top and bottom inside the root by Avogadro's number $N_A$ (this changes nothing, because $N_A/N_A=1$):
+$$v_{rms}=\sqrt{\frac{3(kN_A)T}{(mN_A)}}$$
+Now $kN_A=R$ (the gas constant, since $k=R/N_A$) and $mN_A=M$ (the mass of one mole, the molar mass). So
+$$v_{rms}=\sqrt{\frac{3RT}{M}}$$
+Use $M$ in <b>kg per mole</b>: oxygen $M=32\ \text{g mol}^{-1}=0.032\ \text{kg mol}^{-1}$.</div>
+<div class="step"><b>Step 6: check against the pressure form.</b> From topic 13.3, $v_{rms}=\sqrt{3P/\rho}$. Since $P=\dfrac{NkT}{V}$ and $\rho=\dfrac{Nm}{V}$, dividing gives $\dfrac{P}{\rho}=\dfrac{NkT/V}{Nm/V}=\dfrac{kT}{m}$. So $\sqrt{3P/\rho}=\sqrt{3kT/m}$: the same formula.</div>
+</div>
+$$\boxed{v_{rms}=\sqrt{\frac{3kT}{m}}=\sqrt{\frac{3RT}{M}}=\sqrt{\frac{3P}{\rho}}}$$
+
+<h3>Using it for ratios (most MCQs)</h3>
+<p>In $v_{rms}=\sqrt{3kT/m}$ the 3 and $k$ never change, so $v_{rms}\propto\sqrt{\dfrac{T}{m}}$. To compare two situations, write the formula for each and divide:</p>
+$$\frac{v_2}{v_1}=\frac{\sqrt{3kT_2/m_2}}{\sqrt{3kT_1/m_1}}=\sqrt{\frac{T_2}{T_1}\times\frac{m_1}{m_2}}$$
+<ul><li>Same gas ($m_1=m_2$): $\dfrac{v_2}{v_1}=\sqrt{\dfrac{T_2}{T_1}}$. Four times the temperature: $\sqrt4=2$, twice the speed.</li>
+<li>Same temperature ($T_1=T_2$): $\dfrac{v_2}{v_1}=\sqrt{\dfrac{m_1}{m_2}}=\sqrt{\dfrac{M_1}{M_2}}$. Lighter molecules are faster. For O₂ ($M=32$) and H₂ ($M=2$):
+$$\frac{v_{O_2}}{v_{H_2}}=\sqrt{\frac{M_{H_2}}{M_{O_2}}}=\sqrt{\frac{2}{32}}=\sqrt{\frac{1}{16}}=\frac14\qquad\Rightarrow\qquad v_{O_2}:v_{H_2}=1:4$$</li></ul>
 
 <div class="example"><div class="ex-q"><b>Worked example.</b> The rms speed of a gas at 27 °C is $v$. What is it at 327 °C?</div>
-<details><summary>Show solution</summary><div class="ex-a"><p>Use kelvin! $T_1=300$ K, $T_2=600$ K. Since $v_{rms}\propto\sqrt T$: $v_2=v\sqrt{600/300}=\sqrt2\,v$.</p></div></details></div>
+<details><summary>Show solution</summary><div class="ex-a"><p><b>Step 1: convert to kelvin</b> (the formula needs absolute temperature): $T_1=27+273=300$ K, $T_2=327+273=600$ K.</p><p><b>Step 2: same gas, so</b> $\dfrac{v_2}{v_1}=\sqrt{\dfrac{T_2}{T_1}}=\sqrt{\dfrac{600}{300}}=\sqrt2$.</p><p><b>Step 3:</b> $v_2=\sqrt2\,v\approx1.41v$.</p></div></details></div>
 
 <div class="example"><div class="ex-q"><b>Worked example.</b> $v_{rms}$ of a gas is 300 m/s. Its absolute temperature is halved and its molecular mass is doubled. Find the new $v_{rms}$.</div>
-<details><summary>Show solution</summary><div class="ex-a">$$v'=v\sqrt{\frac{T/2}{2m}\cdot\frac{m}{T}}=v\sqrt{\tfrac14}=\frac{300}{2}=150\ \text{m s}^{-1}$$</div></details></div>
+<details><summary>Show solution</summary><div class="ex-a"><p><b>Step 1:</b> new values $T_2=\tfrac12T_1$ and $m_2=2m_1$.</p><p><b>Step 2:</b> $\dfrac{v_2}{v_1}=\sqrt{\dfrac{T_2}{T_1}\times\dfrac{m_1}{m_2}}=\sqrt{\dfrac12\times\dfrac12}=\sqrt{\dfrac14}=\dfrac12$.</p><p><b>Step 3:</b> $v_2=\dfrac12\times300=150\ \text{m s}^{-1}$.</p></div></details></div>
+
+<div class="example"><div class="ex-q"><b>Worked example.</b> Find the rms speed of oxygen molecules at 27 °C. ($R=8.314\ \text{J mol}^{-1}\text{K}^{-1}$, $M=0.032\ \text{kg mol}^{-1}$)</div>
+<details><summary>Show solution</summary><div class="ex-a"><p><b>Step 1:</b> $T=27+273=300$ K.</p><p><b>Step 2:</b> $v_{rms}=\sqrt{\dfrac{3RT}{M}}=\sqrt{\dfrac{3\times8.314\times300}{0.032}}$.</p><p><b>Step 3:</b> top line $3\times8.314\times300=7483$; divide by 0.032: $\dfrac{7483}{0.032}=2.34\times10^5$.</p><p><b>Step 4:</b> $v_{rms}=\sqrt{2.34\times10^5}=484\ \text{m s}^{-1}$.</p></div></details></div>
 
 <div class="example"><div class="ex-q"><b>Worked example.</b> Find the average translational K.E. of an oxygen or nitrogen molecule at room temperature (300 K).</div>
-<details><summary>Show solution</summary><div class="ex-a">$$\langle K.E\rangle=\tfrac32kT=\tfrac32(1.38\times10^{-23})(300)=6.21\times10^{-21}\ \text{J}$$<p>The same for both gases, because it depends only on temperature.</p></div></details></div>
+<details><summary>Show solution</summary><div class="ex-a"><p>$\langle \text{K.E.}\rangle=\tfrac32kT=\tfrac32\times1.38\times10^{-23}\times300$.</p><p>$\tfrac32\times300=450$, and $450\times1.38\times10^{-23}=6.21\times10^{-21}\ \text{J}$.</p><p>The same for both gases, because it depends only on temperature.</p></div></details></div>
 
 <h3>Counting molecules with $PV=NkT$</h3>
 <p>The number of molecules per unit volume is $n=N/V=P/kT$. At STP, $n=\dfrac{1.01\times10^5}{1.38\times10^{-23}\times273}=2.7\times10^{25}\ \text{m}^{-3}$.</p>
@@ -500,6 +550,24 @@ $$v_{rms}=\sqrt{\frac{3kT}{m}}=\sqrt{\frac{3RT}{M}}$$
 <li>A heavier gas at the same temperature has a narrower curve peaked at a lower speed.</li>
 </ul>
 
+<h3>Where the three speeds come from</h3>
+<p>The Maxwell–Boltzmann curve has the shape
+$$f(v)=C\,v^2e^{-mv^2/2kT}$$
+where $C$ is a constant. The $v^2$ makes it rise from zero; the exponential makes it fall away at high speed.</p>
+<div class="deriv">
+<div class="step"><b>Most probable speed (the peak).</b> At the top of the curve its slope is zero, so set $\dfrac{df}{dv}=0$. Using the product rule:
+$$\frac{df}{dv}=C\left[2v\,e^{-mv^2/2kT}+v^2\left(-\frac{mv}{kT}\right)e^{-mv^2/2kT}\right]=Cv\,e^{-mv^2/2kT}\left[2-\frac{mv^2}{kT}\right]$$
+The front factor is never zero for $v>0$, so the bracket must be zero:
+$$2-\frac{mv_p^2}{kT}=0\;\Rightarrow\;v_p^2=\frac{2kT}{m}\;\Rightarrow\;v_p=\sqrt{\frac{2kT}{m}}$$</div>
+<div class="step"><b>Mean speed.</b> Averaging $v$ over the whole curve (an integral you will meet in university) gives
+$$\bar v=\sqrt{\frac{8kT}{\pi m}}$$</div>
+<div class="step"><b>rms speed.</b> From $\tfrac12m\langle v^2\rangle=\tfrac32kT$ (topic 13.4): $v_{rms}=\sqrt{\dfrac{3kT}{m}}$.</div>
+<div class="step"><b>Comparing them.</b> All three have the form $\sqrt{(\text{number})\times kT/m}$, so compare the numbers:
+$$v_p:\bar v:v_{rms}=\sqrt2:\sqrt{\tfrac{8}{\pi}}:\sqrt3=1.414:1.596:1.732$$
+Divide each by 1.414: $\;1:1.13:1.22$. So $v_p<\bar v<v_{rms}$ always.</div>
+<div class="step"><b>Per-mole forms.</b> Replacing $k/m$ by $R/M$ exactly as in topic 13.4: $v_p=\sqrt{\dfrac{2RT}{M}}$, $\bar v=\sqrt{\dfrac{8RT}{\pi M}}$, $v_{rms}=\sqrt{\dfrac{3RT}{M}}$.</div>
+</div>
+
 <h2>Boltzmann's distribution law</h2>
 <p>Boltzmann generalised the idea to energy. In a system at temperature $T$, the number of particles with energy $E$ is proportional to the <b>Boltzmann factor</b>:</p>
 $$N(E)\propto e^{-E/kT}$$
@@ -520,7 +588,7 @@ $$\left(P+\frac{a n^2}{V^2}\right)(V-nb)=nRT$$
         R`Remember the order $v_p<\bar v<v_{rms}$ and sketch the curve at two temperatures.`,
       ],
       check: [
-        { q: 'For a gas at a given temperature, which is largest?', o: ['most probable speed', 'mean speed', 'rms speed', 'they are equal'], a: 2, why: 'v_p : v̄ : v_rms = 1 : 1.13 : 1.22.' },
+        { q: 'For a gas at a given temperature, which is largest?', o: ['most probable speed', 'mean speed', 'rms speed', 'they are equal'], a: 2, why: '$v_p$ : v̄ : $v_{rms}$ = 1 : 1.13 : 1.22.' },
         { q: 'When the temperature of a gas rises, its Maxwell–Boltzmann curve', o: ['shifts left and gets taller', 'shifts right and flattens', 'does not change', 'becomes a straight line'], a: 1, why: 'More molecules have high speeds; the area (total number) stays constant.' },
         { q: R`According to Boltzmann's law, the number of particles with energy $E$ is proportional to`, o: [R`$e^{E/kT}$`, R`$e^{-E/kT}$`, R`$E/kT$`, R`$kT/E$`], a: 1, why: 'Higher-energy states are exponentially less populated.' },
       ],

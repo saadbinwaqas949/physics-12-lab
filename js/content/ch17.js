@@ -81,7 +81,7 @@
         const gx = W * 0.64, gw = W - gx - 16;
         const fx = (f) => (el === 'R' ? s.x : el === 'L' ? TAU * f * s.x * 1e-3 : 1 / (TAU * f * s.x * 1e-6));
         const ymax = el === 'C' ? Math.min(fx(10), 400) : Math.max(fx(1000), 60) * 1.05;
-        const m2 = D.axes(g, { x: gx, y: 30, w: gw, h: H - 74 }, [0, 1000], [0, ymax], { xl: 'f (Hz)', title: el === 'R' ? 'R (Ω)' : el === 'L' ? 'X_L (Ω)' : 'X_C (Ω)' });
+        const m2 = D.axes(g, { x: gx, y: 30, w: gw, h: H - 74 }, [0, 1000], [0, ymax], { xl: 'f (Hz)', title: el === 'R' ? 'R (Ω)' : el === 'L' ? '$X_L$ (Ω)' : '$X_C$ (Ω)' });
         D.plot(g, m2, (f) => Math.min(fx(f), ymax), [5, 1000], C.violet, 2.2);
         D.circle(g, m2.X(s.f), m2.Y(Math.min(X, ymax)), 5, C.signal);
       },
@@ -125,9 +125,10 @@
     title: 'Impedance: adding resistance and reactance as vectors',
     info: 'Resistance and reactance cannot simply be added because their voltages are 90° out of phase. They combine like perpendicular vectors. The inductive and capacitive reactances point in opposite directions and partly cancel.',
     h: 320,
-    controls: [{ k: 'Rr', label: 'Resistance R', min: 5, max: 200, step: 5, val: 60, unit: 'Ω' }, { k: 'XL', label: 'Inductive reactance X_L', min: 0, max: 200, step: 5, val: 120, unit: 'Ω' }, { k: 'XC', label: 'Capacitive reactance X_C', min: 0, max: 200, step: 5, val: 40, unit: 'Ω' }],
+    controls: [{ k: 'Rr', label: 'Resistance R', min: 5, max: 200, step: 5, val: 60, unit: 'Ω' }, { k: 'XL', label: 'Inductive reactance $X_L$', min: 0, max: 200, step: 5, val: 120, unit: 'Ω' }, { k: 'XC', label: 'Capacitive reactance $X_C$', min: 0, max: 200, step: 5, val: 40, unit: 'Ω' }],
     draw(g, s, W, H) {
-      const sc = Math.min((W * 0.55) / 220, (H - 60) / 420), ox = 40, oy = H / 2;
+      // scale to the current values so the triangle always fills the panel (all sides share one scale)
+      const sc = Math.min((W * 0.5) / Math.max(s.Rr, 40), (H / 2 - 34) / Math.max(s.XL, s.XC, Math.abs(s.XL - s.XC), 40)), ox = 40, oy = H / 2;
       D.line(g, ox - 10, oy, W * 0.62, oy, C.mut, 1);
       D.arrow(g, ox, oy, ox + s.Rr * sc, oy, C.leaf, 3); D.text(g, 'R', ox + (s.Rr * sc) / 2, oy + 14, C.leaf, 12, 'center');
       D.arrow(g, ox + s.Rr * sc, oy, ox + s.Rr * sc, oy - s.XL * sc, C.wave, 2.4); D.text(g, 'X_L', ox + s.Rr * sc + 8, oy - (s.XL * sc) / 2, C.wave, 12);
@@ -138,14 +139,14 @@
     },
     eq(s) {
       const Z = Math.hypot(s.Rr, s.XL - s.XC), phi = (Math.atan2(s.XL - s.XC, s.Rr) * 180) / Math.PI;
-      return [R`$Z=\sqrt{R^2+(X_L-X_C)^2}=\sqrt{${s.Rr}^2+(${s.XL}-${s.XC})^2}=${PS.num(Z, 4)}\ \Omega$`, R`$\tan\varphi=\dfrac{X_L-X_C}{R}$, $\varphi=${PS.num(phi, 3)}^\circ$`, { t: phi > 1 ? 'Inductive: current lags voltage' : phi < -1 ? 'Capacitive: current leads voltage' : 'X_L = X_C: purely resistive (resonance)', c: 'hi' }, R`With 220 V: $I_{rms}=V/Z=${PS.num(220 / Z, 3)}$ A`];
+      return [R`$Z=\sqrt{R^2+(X_L-X_C)^2}=\sqrt{${s.Rr}^2+(${s.XL}-${s.XC})^2}=${PS.num(Z, 4)}\ \Omega$`, R`$\tan\varphi=\dfrac{X_L-X_C}{R}$, $\varphi=${PS.num(phi, 3)}^\circ$`, { t: phi > 1 ? 'Inductive: current lags voltage' : phi < -1 ? 'Capacitive: current leads voltage' : '$X_L$ = $X_C$: purely resistive (resonance)', c: 'hi' }, R`With 220 V: $I_{rms}=V/Z=${PS.num(220 / Z, 3)}$ A`];
     },
   });
 
   /* 17.12 RLC series resonance */
   PS.sim('rlcseries', {
     title: 'RLC series circuit: sweep through resonance',
-    info: 'Slide the frequency. Current is largest where X_L = X_C. Watch the voltages across L and C: near resonance each can be far bigger than the 10 V supply, yet they cancel each other.',
+    info: 'Slide the frequency. Current is largest where $X_L$ = $X_C$. Watch the voltages across L and C: near resonance each can be far bigger than the 10 V supply, yet they cancel each other.',
     h: 340,
     controls: [{ k: 'f', label: 'Source frequency f', min: 20, max: 2000, step: 5, val: 300, unit: 'Hz' }, { k: 'L', label: 'Inductance L', min: 10, max: 200, step: 5, val: 50, unit: 'mH' }, { k: 'Cu', label: 'Capacitance C', min: 1, max: 20, step: 0.5, val: 5, unit: 'µF' }, { k: 'Rr', label: 'Resistance R', min: 5, max: 100, step: 1, val: 20, unit: 'Ω' }],
     draw(g, s, W, H) {
@@ -159,7 +160,7 @@
       const i0 = I(s.f), VR = i0 * s.Rr, VL = i0 * TAU * s.f * Lh, VC = i0 / (TAU * s.f * Cf);
       const bx = W * 0.68, bw = (W - bx - 20) / 4, bh = H - 90, vmax = Math.max(40, VL, VC);
       const narrow = bw < 64;
-      [['V_R', VR, C.leaf, 'R'], ['V_L', VL, C.wave, 'L'], ['V_C', VC, C.violet, 'C'], ['supply', 10, C.signal, 'src']].forEach(([n, v, col, sh], k) => { const x = bx + k * bw; D.rect(g, x + 4, 30 + bh - (v / vmax) * bh, bw - 8, (v / vmax) * bh, col, null, 0, 4); D.text(g, narrow ? sh : n, x + bw / 2, H - 46, col, 11, 'center'); if (!narrow) D.text(g, `${PS.num(v, 3)} V`, x + bw / 2, H - 30, C.fg2, 10, 'center'); });
+      [['$V_R$', VR, C.leaf, 'R'], ['$V_L$', VL, C.wave, 'L'], ['$V_C$', VC, C.violet, 'C'], ['supply', 10, C.signal, 'src']].forEach(([n, v, col, sh], k) => { const x = bx + k * bw; D.rect(g, x + 4, 30 + bh - (v / vmax) * bh, bw - 8, (v / vmax) * bh, col, null, 0, 4); D.text(g, narrow ? sh : n, x + bw / 2, H - 46, col, 11, 'center'); if (!narrow) D.text(g, `${PS.num(v, 3)} V`, x + bw / 2, H - 30, C.fg2, 10, 'center'); });
       s.VL = VL; s.VC = VC; s.VR = VR; s.I = i0;
     },
     eq(s) {
@@ -185,11 +186,11 @@
       const IL = V / (TAU * s.f * Lh), IC = V * TAU * s.f * Cf, IR = V / Rr;
       const bx = W * 0.68, bw = (W - bx - 20) / 4, bh = H - 90, imax = Math.max(IL, IC, Itot(s.f), 0.05);
       const narrow = bw < 64;
-      [['I_R', IR, C.leaf, 'R'], ['I_L', IL, C.wave, 'L'], ['I_C', IC, C.violet, 'C'], ['supply', Itot(s.f), C.signal, 'src']].forEach(([n, v, col, sh], k) => { const x = bx + k * bw; D.rect(g, x + 4, 30 + bh - (v / imax) * bh, bw - 8, (v / imax) * bh, col, null, 0, 4); D.text(g, narrow ? sh : n, x + bw / 2, H - 46, col, 11, 'center'); if (!narrow) D.text(g, `${PS.num(v * 1000, 3)} mA`, x + bw / 2, H - 30, C.fg2, 10, 'center'); });
+      [['$I_R$', IR, C.leaf, 'R'], ['$I_L$', IL, C.wave, 'L'], ['$I_C$', IC, C.violet, 'C'], ['supply', Itot(s.f), C.signal, 'src']].forEach(([n, v, col, sh], k) => { const x = bx + k * bw; D.rect(g, x + 4, 30 + bh - (v / imax) * bh, bw - 8, (v / imax) * bh, col, null, 0, 4); D.text(g, narrow ? sh : n, x + bw / 2, H - 46, col, 11, 'center'); if (!narrow) D.text(g, `${PS.num(v * 1000, 3)} mA`, x + bw / 2, H - 30, C.fg2, 10, 'center'); });
       s.IR = IR; s.IL = IL; s.IC = IC;
       s.It = Itot(s.f);
     },
-    eq(s) { const near = Math.abs(s.f - s.f0) / s.f0 < 0.03; return [R`$f_0=\dfrac1{2\pi\sqrt{LC}}=${PS.num(s.f0, 4)}$ Hz`, R`$I_R=${PS.num((s.IR || 0) * 1000, 3)}$ mA, $I_L=${PS.num((s.IL || 0) * 1000, 3)}$ mA, $I_C=${PS.num((s.IC || 0) * 1000, 3)}$ mA, supply ${PS.num((s.It || 0) * 1000, 3)} mA`, { t: near ? 'At resonance I_L = I_C and they cancel: supply current is minimum, impedance maximum' : 'Off resonance one branch current dominates and the supply current is larger', c: near ? 'ok' : '' }]; },
+    eq(s) { const near = Math.abs(s.f - s.f0) / s.f0 < 0.03; return [R`$f_0=\dfrac1{2\pi\sqrt{LC}}=${PS.num(s.f0, 4)}$ Hz`, R`$I_R=${PS.num((s.IR || 0) * 1000, 3)}$ mA, $I_L=${PS.num((s.IL || 0) * 1000, 3)}$ mA, $I_C=${PS.num((s.IC || 0) * 1000, 3)}$ mA, supply ${PS.num((s.It || 0) * 1000, 3)} mA`, { t: near ? 'At resonance $I_L$ = $I_C$ and they cancel: supply current is minimum, impedance maximum' : 'Off resonance one branch current dominates and the supply current is larger', c: near ? 'ok' : '' }]; },
   });
 
   /* 17.16 self induction */
@@ -292,7 +293,7 @@ $$\bar P=\langle I^2\rangle R=\tfrac12I_0^2R=\tfrac12P_{max}=I_{rms}^2R=I_{rms}V
 <h3>Safety with AC and DC</h3>
 <p>A current of about 0.1 A through the body can be fatal, not mainly because of heating but because it disrupts the electrical signals that control the heart, causing it to fibrillate (quiver) instead of pumping. AC at 50 Hz is especially dangerous because it repeatedly stimulates the heart and muscles; it can also make muscles clamp onto a live wire. Safety measures: earth all metal casings, use fuses and circuit breakers, never work on live circuits, use insulated tools and dry hands, and keep AC and DC wiring separate.</p>`,
       keyEq: [[R`V=V_0\sin\omega t`, 'instantaneous voltage'], [R`V_{rms}=\frac{V_0}{\sqrt2}`, 'rms value'], [R`\bar P=\tfrac12P_{max}=I_{rms}V_{rms}`, 'mean power, resistive load']],
-      exam: ['SAQ 17.3: peak-to-peak = 2 × amplitude.', 'CRQ 17.1 (rating of appliances), CRQ 17.3 (safety measures), CRQ 17.7 (0.1 A is fatal because it disrupts the heart, not because of heating).', 'NP 17.2: read I₀ and ω from the equation, then I_rms = I₀/√2 and f = ω/2π.'],
+      exam: ['SAQ 17.3: peak-to-peak = 2 × amplitude.', 'CRQ 17.1 (rating of appliances), CRQ 17.3 (safety measures), CRQ 17.7 (0.1 A is fatal because it disrupts the heart, not because of heating).', 'NP 17.2: read I₀ and ω from the equation, then $I_{rms}$ = I₀/√2 and f = ω/2π.'],
       check: [
         { q: 'The peak value of 220 V (rms) mains is about', o: ['156 V', '220 V', '311 V', '440 V'], a: 2, why: 'V₀ = √2 × 220 ≈ 311 V.' },
         { q: 'The average value of a sinusoidal AC over one complete cycle is', o: ['I₀', 'I₀/√2', 'zero', '2I₀'], a: 2, why: 'Positive and negative halves cancel.' },
@@ -375,11 +376,11 @@ $$X_L=\frac{V_0}{I_0}=\omega L=2\pi fL$$</div>
 <div class="example"><div class="ex-q"><b>Worked example.</b> A 0.5 H coil of negligible resistance is connected to 220 V, 50 Hz mains. Find the reactance and the rms current.</div>
 <details><summary>Show solution</summary><div class="ex-a"><p>$X_L=2\pi fL=2\pi(50)(0.5)=157\ \Omega$; $I_{rms}=220/157=1.40$ A.</p></div></details></div>`,
       keyEq: [[R`X_L=\omega L=2\pi fL`, 'inductive reactance'], [R`I\ \text{lags}\ V\ \text{by}\ 90^\circ`, 'phase']],
-      exam: ['CQ 17.2: behaviour of an inductor in AC, derive X_L = ωL, explain the 90° lag. Draw V and I waveforms and the phasor diagram.', 'MCQ: average power in a purely inductive or capacitive circuit is zero.'],
+      exam: ['CQ 17.2: behaviour of an inductor in AC, derive $X_L$ = ωL, explain the 90° lag. Draw V and I waveforms and the phasor diagram.', 'MCQ: average power in a purely inductive or capacitive circuit is zero.'],
       check: [
-        { q: 'The reactance of an inductor', o: ['decreases with frequency', 'increases with frequency', 'is independent of frequency', 'is infinite for DC'], a: 1, why: 'X_L = 2πfL.' },
+        { q: 'The reactance of an inductor', o: ['decreases with frequency', 'increases with frequency', 'is independent of frequency', 'is infinite for DC'], a: 1, why: '$X_L$ = 2πfL.' },
         { q: 'In a pure inductor, current', o: ['leads voltage by 90°', 'lags voltage by 90°', 'is in phase with voltage', 'lags voltage by 180°'], a: 1, why: 'Back emf delays the current by a quarter cycle.' },
-        { q: 'The average power consumed in a purely inductive circuit is', o: ['maximum', 'equal to V_rms I_rms', 'zero', 'half the peak power'], a: 2, why: 'Energy is stored and returned each half-cycle.' },
+        { q: 'The average power consumed in a purely inductive circuit is', o: ['maximum', 'equal to $V_{rms}$ $I_{rms}$', 'zero', 'half the peak power'], a: 2, why: 'Energy is stored and returned each half-cycle.' },
       ],
     },
     {
@@ -435,11 +436,11 @@ $$X_C=\frac{V_0}{I_0}=\frac{1}{\omega C}=\frac{1}{2\pi fC}$$</div>
 <div class="example"><div class="ex-q"><b>Worked example.</b> A 10 µF capacitor is plugged into a 110 V, 60 Hz supply. Find the current.</div>
 <details><summary>Show solution</summary><div class="ex-a"><p>$X_C=\dfrac{1}{2\pi(60)(10\times10^{-6})}=265\ \Omega$; $I=110/265=0.415$ A.</p></div></details></div>`,
       keyEq: [[R`X_C=\frac{1}{\omega C}=\frac{1}{2\pi fC}`, 'capacitive reactance'], [R`I\ \text{leads}\ V\ \text{by}\ 90^\circ`, 'phase']],
-      exam: ['CQ 17.1: behaviour of a capacitor in AC, derive X_C = 1/ωC, explain why current leads by 90°. Draw waveforms and phasors.', 'NP 17.4 and MCQ 17.2 are direct X_C calculations.'],
+      exam: ['CQ 17.1: behaviour of a capacitor in AC, derive $X_C$ = 1/ωC, explain why current leads by 90°. Draw waveforms and phasors.', 'NP 17.4 and MCQ 17.2 are direct $X_C$ calculations.'],
       check: [
-        { q: 'If the frequency of AC through a capacitor is doubled, its reactance', o: ['doubles', 'halves', 'stays the same', 'becomes four times'], a: 1, why: 'X_C = 1/(2πfC).' },
-        { q: 'A capacitor blocks DC because for DC its reactance is', o: ['zero', 'infinite', 'equal to R', 'negative'], a: 1, why: 'f = 0 gives X_C → ∞.' },
-        { q: 'A 10 µF capacitor on a 110 V, 60 Hz supply draws a current of about', o: ['0.0415 A', '0.415 A', '4.15 A', '41.5 A'], a: 1, why: 'X_C = 265 Ω, I = 110/265.' },
+        { q: 'If the frequency of AC through a capacitor is doubled, its reactance', o: ['doubles', 'halves', 'stays the same', 'becomes four times'], a: 1, why: '$X_C$ = 1/(2πfC).' },
+        { q: 'A capacitor blocks DC because for DC its reactance is', o: ['zero', 'infinite', 'equal to R', 'negative'], a: 1, why: 'f = 0 gives $X_C$ → ∞.' },
+        { q: 'A 10 µF capacitor on a 110 V, 60 Hz supply draws a current of about', o: ['0.0415 A', '0.415 A', '4.15 A', '41.5 A'], a: 1, why: '$X_C$ = 265 Ω, I = 110/265.' },
       ],
     },
     {
@@ -465,8 +466,8 @@ $$Z=\sqrt{R^2+(X_L-X_C)^2},\qquad\tan\varphi=\frac{X_L-X_C}{R}$$
       keyEq: [[R`Z=V_{rms}/I_{rms}`, 'definition'], [R`Z=\sqrt{R^2+(X_L-X_C)^2}`, 'series R, L, C'], [R`\bar P=V_{rms}I_{rms}\cos\varphi`, 'average power']],
       exam: ['Define impedance and explain why it is a vector (phasor) sum of resistance and reactance. Draw the impedance triangle.'],
       check: [
-        { q: 'In a series circuit, R = 30 Ω, X_L = 80 Ω, X_C = 40 Ω. The impedance is', o: ['150 Ω', '50 Ω', '70 Ω', '110 Ω'], a: 1, why: 'Z = √(30² + 40²) = 50 Ω.' },
-        { q: 'Resistance and reactance are added as vectors because', o: ['they have different units', 'their voltages are 90° out of phase', 'reactance is always larger', 'resistance is negative'], a: 1, why: 'V_R is in phase with I; V_L and V_C are ±90°.' },
+        { q: 'In a series circuit, R = 30 Ω, $X_L$ = 80 Ω, $X_C$ = 40 Ω. The impedance is', o: ['150 Ω', '50 Ω', '70 Ω', '110 Ω'], a: 1, why: 'Z = √(30² + 40²) = 50 Ω.' },
+        { q: 'Resistance and reactance are added as vectors because', o: ['they have different units', 'their voltages are 90° out of phase', 'reactance is always larger', 'resistance is negative'], a: 1, why: '$V_R$ is in phase with I; $V_L$ and $V_C$ are ±90°.' },
       ],
     },
     { id: '17.10', body: R`<p>With only R and C in series, $Z=\sqrt{R^2+X_C^2}$ and the current leads the voltage by an angle $\tan^{-1}(X_C/R)$. These are just special cases of the impedance triangle in topic 17.9 with $X_L=0$. Removed from the exam.</p>` },
@@ -516,9 +517,9 @@ $$V=\sqrt{V_R^2+(V_L-V_C)^2}\;\Rightarrow\;Z=\sqrt{R^2+(X_L-X_C)^2},\qquad\tan\v
 <div class="example"><div class="ex-q"><b>Worked example.</b> In a series circuit at resonance across 220 V, $R=24\ \Omega$ and the inductive reactance is 120 Ω. Find the voltage across the inductor.</div>
 <details><summary>Show solution</summary><div class="ex-a"><p>$I=220/24=9.17$ A; $V_L=IX_L=9.17\times120=1100$ V $=1.1$ kV.</p></div></details></div>`,
       keyEq: [[R`Z=\sqrt{R^2+(X_L-X_C)^2}`, 'impedance'], [R`f_0=\frac{1}{2\pi\sqrt{LC}}`, 'resonance frequency'], [R`Z_{min}=R,\ I_{max}=V/R`, 'at resonance']],
-      exam: ['CQ 17.6: state and explain the RLC-series circuit: phasor diagram, impedance, phase angle, resonance frequency and properties.', 'MCQ: if C is made 4 times, f₀ halves (f₀ ∝ 1/√(LC)).', 'CRQ 17.4: V_L and V_C can exceed the source voltage because they are 180° out of phase and cancel; SAQ 17.7: four applications of resonance.'],
+      exam: ['CQ 17.6: state and explain the RLC-series circuit: phasor diagram, impedance, phase angle, resonance frequency and properties.', 'MCQ: if C is made 4 times, f₀ halves (f₀ ∝ 1/√(LC)).', 'CRQ 17.4: $V_L$ and $V_C$ can exceed the source voltage because they are 180° out of phase and cancel; SAQ 17.7: four applications of resonance.'],
       check: [
-        { q: 'At resonance in an RLC series circuit, the impedance is', o: ['maximum', 'minimum and equal to R', 'zero', 'equal to X_L + X_C'], a: 1, why: 'X_L = X_C cancel, leaving Z = R.' },
+        { q: 'At resonance in an RLC series circuit, the impedance is', o: ['maximum', 'minimum and equal to R', 'zero', 'equal to $X_L$ + $X_C$'], a: 1, why: '$X_L$ = $X_C$ cancel, leaving Z = R.' },
         { q: 'If the capacitance in a series RLC circuit is made four times, the resonance frequency becomes', o: ['half', 'one third', 'twice', 'four times'], a: 0, why: 'f₀ ∝ 1/√C.' },
         { q: 'At resonance the current and supply voltage in an RLC series circuit are', o: ['in phase', '90° out of phase', '180° out of phase', '45° out of phase'], a: 0, why: 'The circuit behaves as a pure resistance.' },
       ],
@@ -557,7 +558,7 @@ $$I=\sqrt{I_R^2+(I_C-I_L)^2}$$
       keyEq: [[R`f_0=\frac{1}{2\pi\sqrt{LC}}`, 'resonance frequency'], [R`I=\sqrt{I_R^2+(I_C-I_L)^2}`, 'supply current']],
       exam: ['Compare series and parallel resonance in a table (impedance, current).'],
       check: [
-        { q: 'At resonance, a parallel LC circuit draws from the supply a current that is', o: ['maximum', 'minimum', 'infinite', 'the same as off resonance'], a: 1, why: 'I_L and I_C cancel; impedance is maximum.' },
+        { q: 'At resonance, a parallel LC circuit draws from the supply a current that is', o: ['maximum', 'minimum', 'infinite', 'the same as off resonance'], a: 1, why: '$I_L$ and $I_C$ cancel; impedance is maximum.' },
         { q: 'In a parallel RLC circuit, which quantity is the same for all branches?', o: ['current', 'voltage', 'reactance', 'power'], a: 1, why: 'Parallel branches share the same voltage.' },
       ],
     },

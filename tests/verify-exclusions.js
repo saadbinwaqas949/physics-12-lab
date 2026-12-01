@@ -38,23 +38,26 @@ const all = PS.bank.all('test');
 console.log(`\nQuestion bank: ${all.length} admitted questions. Guard blocked ${PS.guard.blocked.length} at load.`);
 PS.guard.blocked.forEach((b) => fail(`blocked during load (should not exist in data at all): ${b.id} — ${b.reason}`));
 
-/* 1. no board-excluded or topic-excluded id anywhere */
-console.log('\n1. Board-listed and topic-based exclusions');
+/* 1. no board-excluded id anywhere; every book question NOT on the list that touches a removed topic is kept */
+console.log('\n1. Board-listed exclusions');
 const excludedIds = [];
 Object.keys(E.BOARD).forEach((ch) => Object.keys(E.BOARD[ch]).forEach((t) => E.BOARD[ch][t].forEach((n) => excludedIds.push(`${ch}-${t}-${n}`))));
-Object.keys(E.BY_TOPIC).forEach((id) => excludedIds.push(id));
 const ids = new Set(all.map((q) => q.id));
 const leaked = excludedIds.filter((id) => ids.has(id));
 leaked.length ? leaked.forEach((id) => fail(`excluded question present: ${id}`)) : ok(`${excludedIds.length} excluded exercise questions are all absent`);
+const keptMissing = Object.keys(E.KEPT).filter((id) => !ids.has(id));
+keptMissing.length ? keptMissing.forEach((id) => fail(`book question not on the board list is missing: ${id}`)) : ok(`${Object.keys(E.KEPT).length} book questions about removed topics but NOT on the list are present`);
 
-/* 2. every question's topic is an allowed topic */
+/* 2. topic tags: site-written questions must be in allowed topics; book questions may sit in a
+      removed topic only if the board did not list them */
 console.log('\n2. Topic tags');
 let badTopic = 0;
 all.forEach((q) => [].concat(q.topic).forEach((t) => {
   if (!PS.topics[t]) { fail(`${q.id} tagged with unknown topic ${t}`); badTopic++; }
-  else if (PS.topics[t].excluded) { fail(`${q.id} tagged with REMOVED topic ${t}`); badTopic++; }
+  else if (PS.topics[t].excluded && q.src !== 'book') { fail(`site question ${q.id} tagged with REMOVED topic ${t}`); badTopic++; }
+  else if (PS.topics[t].excluded && !E.KEPT[q.id] && [].concat(q.topic).every((x) => PS.topics[x].excluded)) warn(`book question ${q.id} is only tagged with removed topic ${t}`);
 }));
-if (!badTopic) ok('every question belongs to an allowed topic');
+if (!badTopic) ok('every site-written question belongs to an allowed topic');
 
 /* 3. keyword scan for removed-topic vocabulary */
 console.log('\n3. Removed-topic keyword scan (site questions must be clean; book/text hits listed for review)');

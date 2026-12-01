@@ -57,25 +57,26 @@
     21: { MCQ: [6, 9, 10], SAQ: [5, 7], CRQ: [1, 3, 5, 6], CQ: [5, 6], NP: [6, 7] },
   };
 
-  /* Extra safety net: book questions NOT on the board's list but whose whole
-     subject is a removed topic. We leave them out too (stricter than the board). */
-  const BY_TOPIC = {
-    '17-CQ-5': 'Full-wave rectification — topic 17.14 Rectification is removed',
-    '18-CQ-2': 'Asks to "discuss wave particle duality" — topic 18.5 is removed',
-    '18-CRQ-2': 'Light that both ejects electrons and diffracts is wave-particle duality (topic 18.5 removed; its twin, short question 18.8, is removed by the board)',
-    '19-MCQ-10': 'Printed as a second "19.9" in the book; kept out because the board removed MCQ 19.9',
-    '19-CRQ-7': 'Boron control rods — topic 19.3 Nuclear reactor is removed',
-    '20-SAQ-5': 'CT scan vs X-ray — topic 20.4 CT-Scan is removed',
-    '20-SAQ-7': 'What "CT" stands for — topic 20.4 CT-Scan is removed',
-    '21-CRQ-4': 'Spectra of an expanding universe — topic 21.7 Cosmic redshift is removed',
-    '21-MCQ-8': 'Climate-system components — the matching short question 21.7 is removed by the board',
+  /* For BOOK exercise questions the board's list above is the only rule: a book
+     question is excluded if and only if its number is on that list. These book
+     questions are NOT on the list even though they touch a removed topic, so they
+     stay in the exercises, quizzes and mock papers (the board can still ask them). */
+  const KEPT = {
+    '17-CQ-5': 'Full-wave rectification (topic 17.14 is removed, but this question is not on the list)',
+    '18-CQ-2': 'de Broglie waves and wave-particle duality (topic 18.5 is removed, but this question is not on the list)',
+    '18-CRQ-2': 'Light both ejects electrons and diffracts (wave-particle duality, topic 18.5)',
+    '19-MCQ-10': 'The second MCQ printed as "19.9" (K.E. of fission fragments). The board\'s 19.9 is the tracer MCQ, topic 19.6',
+    '19-CRQ-7': 'Neutrons absorbed in boron rods (nuclear reactor, topic 19.3)',
+    '20-SAQ-5': 'CT scan compared with a standard X-ray (topic 20.4)',
+    '20-SAQ-7': 'What "CT" stands for (topic 20.4)',
+    '21-CRQ-4': 'Galaxy spectra if the universe were not expanding (cosmic redshift, topic 21.7)',
+    '21-MCQ-8': 'The five components of the climate system (topic 21.9 is still in the syllabus)',
   };
 
   const TYPES = { MCQ: 'MCQ', SAQ: 'Short answer', CRQ: 'Constructed response', CQ: 'Comprehensive', NP: 'Numerical' };
 
   const idSet = new Set();
   Object.keys(BOARD).forEach((ch) => Object.keys(BOARD[ch]).forEach((t) => BOARD[ch][t].forEach((n) => idSet.add(`${ch}-${t}-${n}`))));
-  Object.keys(BY_TOPIC).forEach((id) => idSet.add(id));
 
   /* Words that only appear in removed topics. Used by the automated checker
      (tests/verify-exclusions.js) and as a last-line runtime warning for
@@ -90,7 +91,7 @@
     /computed tomography|\bCT\b|ct-scan/i, /redshift|red shift|doppler shift/i, /ocean current|wind pattern|coriolis|thermohaline/i, /remote sensing|satellite/i,
   ];
 
-  PS.EXCL = { TOPICS, EXAMPLES, BOARD, BY_TOPIC, TYPES, RED_FLAGS };
+  PS.EXCL = { TOPICS, EXAMPLES, BOARD, KEPT, TYPES, RED_FLAGS };
 
   PS.guard = {
     blocked: [],
@@ -98,10 +99,14 @@
     /** Returns a reason string if the question must not be used, else null. */
     reason(q) {
       if (!q || !q.id) return 'question has no id';
-      if (idSet.has(q.id)) return BY_TOPIC[q.id] || `listed in the board's excluded exercises (${q.id})`;
+      if (idSet.has(q.id)) return `listed in the board's excluded exercises (${q.id})`;
       if (!q.topic) return 'question is not tagged with a topic';
-      const topics = Array.isArray(q.topic) ? q.topic : [q.topic];
-      for (const t of topics) if (this.isExcludedTopic(t)) return `belongs to removed topic ${t} (${TOPICS[t]})`;
+      // Book questions: the board's list (above) is the only rule. Questions written for
+      // this site must also stay out of removed topics.
+      if (q.src !== 'book') {
+        const topics = Array.isArray(q.topic) ? q.topic : [q.topic];
+        for (const t of topics) if (this.isExcludedTopic(t)) return `belongs to removed topic ${t} (${TOPICS[t]})`;
+      }
       if (q.src === 'site') {
         const text = [q.q, ...(q.options || [])].join(' ');
         const hit = RED_FLAGS.find((re) => re.test(text));

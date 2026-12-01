@@ -1,5 +1,5 @@
 /* Chapter 21 question bank. Board-removed: MCQ 21.6, 21.9, 21.10; SAQ 21.5, 21.7; CRQ 21.1, 21.3, 21.5, 21.6; CQ 21.5, 21.6; NP 21.6, 21.7.
-   Also left out: CRQ 21.4 (expanding-universe spectra — cosmic redshift removed) and MCQ 21.8 (climate components — its twin SAQ 21.7 is removed). */
+   CRQ 21.4 and MCQ 21.8 are NOT on the board list, so they are included. */
 (function () {
   const R = String.raw;
   window.PS.addQuestions(21, [
@@ -39,5 +39,8 @@
     { id: '21-X-SAQ-2', type: 'SAQ', topic: '21.1', src: 'site', q: 'Distinguish between the luminosity and the apparent brightness of a star.', ans: R`<p>Luminosity is the total power a star emits (W), the same for every observer. Apparent brightness (radiant flux intensity) is the power received per unit area at the observer (W m$^{-2}$); it depends on luminosity and distance: $F=L/4\pi d^2$.</p>` },
     { id: '21-X-SAQ-3', type: 'SAQ', topic: '21.8', src: 'site', q: 'Does Hubble\'s law mean that Earth is at the centre of the universe? Explain.', ans: R`<p>No. Space itself is expanding uniformly, so an observer in any galaxy would see all other galaxies receding with speeds proportional to their distances, like raisins in rising dough. Every point sees the same law; there is no centre.</p>` },
     { id: '21-X-SAQ-4', type: 'SAQ', topic: '21.4', src: 'site', q: 'What is a blackbody? Why are stars treated as blackbodies?', ans: R`<p>A blackbody absorbs all radiation falling on it and emits the maximum possible radiation at each wavelength for its temperature; its spectrum depends only on temperature. Stars are dense hot gases that absorb nearly all radiation reaching them from inside, so their emitted spectra closely match blackbody curves, letting us use Wien's and Stefan–Boltzmann's laws.</p>` },
+    /* Not on the board's list, so kept */
+    { id: '21-MCQ-8', type: 'MCQ', n: '21.8', topic: '21.9', src: 'book', q: "Which of the following is not one of the five interacting components of Earth's climate system?", options: ['Atmosphere', 'Lithosphere', 'Troposphere', 'Cryosphere'], a: 2, why: 'The five components are atmosphere, hydrosphere, cryosphere, lithosphere and biosphere. The troposphere is only the lowest layer of the atmosphere.' },
+    { id: '21-CRQ-4', type: 'CRQ', n: '21.4', topic: '21.7', src: 'book', q: 'How would the spectrum of light from galaxies look different if the universe were not expanding?', ans: R`<p>The dark absorption lines in galaxies' spectra would appear at (almost) the same wavelengths as the lines of the same elements measured in a laboratory, with <b>no systematic shift towards longer (red) wavelengths</b>.</p><p>Individual galaxies would still move a little at random, so some lines would be slightly red-shifted and some slightly blue-shifted, but the shift would not increase with distance. In our expanding universe, the lines of almost all galaxies are red-shifted, and the shift grows with distance (Hubble's law); without expansion this pattern would disappear.</p>` },
   ]);
 })();

@@ -314,6 +314,16 @@ th { color: var(--mut); font-weight: 500; font-size: .85rem; }
 .selfmark button.on { background: var(--leaf-d); border-color: var(--leaf); color: var(--leaf); }
 .mcq-paper .pq .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 3.2em; }
 
+/* ---------- exam guide: chapter combinations ---------- */
+.combo-level { margin: 26px 0 8px; }
+.combo-level h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 0; }
+.combo { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg-2); padding: 14px 16px; margin: 10px 0; }
+.combo-chs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip.skip { color: var(--mut); background: none; border-style: dashed; text-decoration: line-through; text-decoration-color: rgba(138,148,173,.6); }
+.combo-score { margin: 0; }
+.combo-break { margin: 2px 0 0; font-size: .88rem; }
+.combo-out { margin-top: 12px; }
+
 /* ---------- formulas / flashcards ---------- */
 .f-ch { margin-bottom: 36px; }
 .f-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }

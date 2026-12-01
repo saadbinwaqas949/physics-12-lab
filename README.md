@@ -37,7 +37,11 @@ Removed topics still appear (struck through) so students know they exist; their 
 
 ```
 node tests/verify-exclusions.js
+node tests/crosscheck-book.js tests/book-questions.json
+node tests/audit-symbols.js
 ```
+
+`crosscheck-book.js` compares the site against every exercise question extracted from the textbook (325 in chapters 13 to 21): the 111 on the board's list must be absent and the other 214 present. Book questions that touch a removed topic but are not on the board's list (for example CQ 17.5 on rectification) are included, because the board can still ask them; the exam guide lists them. `audit-symbols.js` checks units and symbols for wrong letter case and plain-text subscripts.
 
 ## Visitor counts
 
@@ -45,7 +49,7 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, 
 
 ## Publishing an update
 
-Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=5`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=5` with `?v=6`) so students' browsers fetch the new files instead of using an old cached copy.
+Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=6`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=6` with `?v=7`) so students' browsers fetch the new files instead of using an old cached copy.
 
 ## Running locally
 
