@@ -49,7 +49,7 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, 
 
 ## Publishing an update
 
-Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=6`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=6` with `?v=7`) so students' browsers fetch the new files instead of using an old cached copy.
+Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=7`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=7` with `?v=8`) so students' browsers fetch the new files instead of using an old cached copy.
 
 ## Running locally
 

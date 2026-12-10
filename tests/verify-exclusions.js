@@ -144,5 +144,13 @@ Object.values(PS.topics).forEach((t) => {
 });
 if (!tErr) ok(`${PS.topicOrder().length} allowed topics, each with an explanation and at least one simulation (${Object.keys(PS.sims).length} simulations in total)`);
 
+/* 9. diagrams: a question that asks for one must come with one */
+console.log('\n9. Diagrams');
+const ASKS = /\bdraw|diagram|sketch|\bgraph|construct diagrams|illustrate/i;
+const TELLS = /\(?(draw|sketch)\b|\(diagram|diagrams? of both/i; // the model answer tells the student to draw something
+const noFig = all.filter((q) => q.type !== 'MCQ' && (ASKS.test(strip(q.q)) || TELLS.test(strip(q.ans))) && !PS.DIAGRAMS[q.id]);
+noFig.length ? noFig.forEach((q) => fail(`${q.id} needs a diagram but has none`)) : ok(`every question that needs a diagram has one (${Object.keys(PS.DIAGRAMS).length} questions, ${Object.values(PS.DIAGRAMS).flat().length} diagrams)`);
+Object.keys(PS.DIAGRAMS).forEach((id) => { if (!PS.bank.get(id)) fail(`diagram for unknown or excluded question ${id}`); if (/NaN|undefined/.test(JSON.stringify(PS.DIAGRAMS[id]))) fail(`broken diagram ${id}`); });
+
 console.log(`\n${failures ? 'FAILED' : 'PASSED'}: ${failures} failure(s), ${warnings} warning(s) for review.\n`);
 process.exit(failures ? 1 : 0);

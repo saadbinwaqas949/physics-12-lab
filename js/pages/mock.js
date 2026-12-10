@@ -185,7 +185,7 @@
     if (submitted) markMcq(); else updateTotal();
 
     function writtenQ(q, label, max, kind) {
-      const ans = h('div.answer', { hidden: true, html: `<span class="lbl">${q.type === 'NP' ? 'Solution' : 'Marking guide'}</span>${q.ans || ''}${q.final ? `<p><b>Answer:</b> ${q.final}</p>` : ''}` });
+      const ans = h('div.answer', { hidden: true, html: `<span class="lbl">${q.type === 'NP' ? 'Solution' : 'Marking guide'}</span>${PS.answerHTML(q)}${q.final ? `<p><b>Answer:</b> ${q.final}</p>` : ''}` });
       const btn = h('button.btn.small.ghost.no-print', { type: 'button' }, 'Show marking guide');
       btn.onclick = () => { ans.hidden = !ans.hidden; btn.textContent = ans.hidden ? 'Show marking guide' : 'Hide marking guide'; };
       const sm = h('div.selfmark.no-print', 'My marks: ');
