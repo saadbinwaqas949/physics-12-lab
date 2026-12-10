@@ -304,6 +304,11 @@ th { color: var(--mut); font-weight: 500; font-size: .85rem; }
 .np-eq .katex-display { margin: 0; text-align: left; }
 .np-eq .katex-display > .katex { text-align: left; }
 .answer .final { margin: 4px 0 12px; padding: 10px 14px; border-radius: var(--r-s); background: var(--leaf-d); }
+.essay ul { margin: 0 0 .7em; padding-left: 1.2em; }
+.essay ul li { margin: .25em 0; line-height: 1.65; }
+.np-idea { margin: 2px 0 12px !important; padding: 10px 14px; border-left: 3px solid var(--wave); border-radius: var(--r-s); background: var(--bg-2); }
+.np-idea > b:first-child { color: var(--wave); }
+.np-res { width: fit-content; max-width: 100%; margin: 6px 0 12px; padding: 8px 16px; border: 1px solid var(--wave); border-radius: var(--r-s); }
 .np-check > b:first-child { color: var(--leaf); }
 .np-tip > b:first-child { color: var(--signal); }
 
@@ -482,6 +487,7 @@ html.phone .answer { padding: 12px 14px 14px; }
 html.phone .reveal { margin: 0 14px 12px; }
 html.phone .np-data { grid-template-columns: 1fr; padding: 0 12px 10px; }
 html.phone .np-steps > li { padding-left: 34px; }
+html.phone .np-res { padding: 8px 9px; }
 html.phone .np-eq .katex { font-size: 1em; }
 html.phone .choice-grid span { padding: 10px 14px; }
 

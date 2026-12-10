@@ -1,8 +1,8 @@
-/* Recomputes the arithmetic in every numerical solution.
+/* Recomputes the arithmetic in every numerical solution and long answer.
    Run:  node tests/check-numericals.js
    Each maths line such as  F = 2*3 = 6\U{N}  is split at "=" and every part that is a plain number
    is evaluated. Parts of one line must agree (within rounding), and a symbol given a value on one
-   line must keep it on later lines. Also checks that every numerical has a full solution. */
+   line must keep it on later lines. Also checks that every numerical and long question has a full solution. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -13,7 +13,7 @@ vm.createContext(sandbox);
 const raw = {}; // id -> solution text, to check the small sums written inside sentences too
 scripts.forEach((s) => {
   vm.runInContext(fs.readFileSync(path.join(root, s), 'utf8'), sandbox, { filename: s });
-  if (/core\/solutions/.test(s)) { const f = sandbox.PS.solve; sandbox.PS.solve = (id, t) => { raw[id] = t; f(id, t); }; }
+  if (/core\/solutions/.test(s)) { ['solve', 'essay'].forEach((k) => { const f = sandbox.PS[k]; sandbox.PS[k] = (id, t) => { raw[id] = t; f(id, t); }; }); }
 });
 const PS = sandbox.PS;
 
@@ -40,12 +40,16 @@ function value(tex) {
   } catch (e) { return undefined; }
 }
 
+const longWords = [];
 let bad = 0, lines = 0, compared = 0, unread = 0;
-const all = PS.bank.all('check').filter((q) => q.type === 'NP');
+const all = PS.bank.all('check').filter((q) => q.type === 'NP' || q.type === 'CQ');
 all.forEach((q) => {
   const s = PS.SOLVED[q.id];
   if (!s) { bad++; console.log(`  FAIL ${q.id} has no step-by-step solution`); return; }
-  if (s.steps < 4) { bad++; console.log(`  FAIL ${q.id} has only ${s.steps} steps`); }
+  if (q.type === 'NP' && s.steps < 4) { bad++; console.log(`  FAIL ${q.id} has only ${s.steps} steps`); }
+  const words = raw[q.id].split(/\s+/).length;
+  if (q.type === 'CQ') longWords.push(words);
+  if (q.type === 'CQ' && words < 250) { bad++; console.log(`  FAIL ${q.id}: long answer has only ${words} words`); }
   raw[q.id].split('\n').filter((l) => !/^\s*:/.test(l)).forEach((l) => (l.match(/\$[^$]+\$/g) || []).forEach((m) => {
     const nums = m.slice(1, -1).split(/=|\\approx/).map(value).filter((v) => typeof v === 'number');
     for (let i = 1; i < nums.length; i++) {
@@ -53,8 +57,9 @@ all.forEach((q) => {
       if (Math.abs(nums[i] - nums[i - 1]) > 1e-15 && Math.abs(nums[i] / nums[i - 1] - 1) > 0.015) { bad++; console.log(`  FAIL ${q.id} (in a sentence): ${m}\n        ${nums[i - 1]} vs ${nums[i]}`); }
     }
   }));
-  const known = {};
+  let known = {};
   s.eqs.forEach((line) => {
+    if (s.long) known = {}; // a long answer may hold several examples, so a symbol can change its value
     lines++;
     const parts = line.split(/=|\\approx/).map((x) => x.trim()).filter(Boolean);
     const vals = parts.map(value);
@@ -71,6 +76,6 @@ all.forEach((q) => {
 });
 Object.keys(PS.SOLVED).filter((id) => !all.some((q) => q.id === id)).forEach((id) => { bad++; console.log(`  FAIL solution for unknown question ${id}`); });
 const steps = all.map((q) => (PS.SOLVED[q.id] || {}).steps || 0);
-console.log(`${all.length} numericals, ${steps.reduce((a, b) => a + b, 0)} steps, ${lines} maths lines, ${compared} number comparisons, ${unread} unreadable`);
+console.log(`${all.length - longWords.length} numericals and ${longWords.length} long answers (${Math.min(...longWords)} to ${Math.max(...longWords)} words), ${steps.reduce((a, b) => a + b, 0)} steps, ${lines} maths lines, ${compared} number comparisons, ${unread} unreadable`);
 console.log(bad || unread ? `FAILED (${bad} wrong, ${unread} unreadable)` : 'PASSED');
 process.exit(bad || unread ? 1 : 0);

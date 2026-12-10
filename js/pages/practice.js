@@ -29,6 +29,7 @@
     }
 
     if (tab === 'NP') wrap.append(h('p.mut', 'In the exam write: given data, to find, formula, calculation, and the answer with its unit. The extra sentences in these solutions are there to help you understand; you do not have to copy them.'));
+    if (tab === 'CQ') wrap.append(h('p.mut', 'In the exam write the headings, definitions, numbered steps, boxed results and the diagram. The extra sentences are there to help you understand; you do not have to copy them.'));
     const list = PS.bank.of(c.n, tab, 'exercises');
     const book = list.filter((q) => q.src === 'book').sort((a, b) => +a.id.split('-')[2] - +b.id.split('-')[2]);
     const extra = list.filter((q) => q.src !== 'book');

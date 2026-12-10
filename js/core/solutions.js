@@ -21,7 +21,7 @@
     .replace(/°C/g, '}^\\circ\\text{C').replace(/Ω/g, '}\\Omega\\text{').replace(/µ/g, '}\\mu\\text{')
     .replace(/\^(-?\d+) ?/g, '}^{$1}\\,\\text{') + '}').replace(/(\\,)?\\text\{\s*\}/g, '');
   const maths = (s) => s.replace(/\\U\{([^}]*)\}/g, (m, u) => unit(u)).replace(/(\d)e(-?\d+)/g, '$1\\times10^{$2}').replace(/\*/g, '\\times ');
-  const words = (s) => s.split(/(\$[^$]+\$)/).map((p) => (p[0] === '$' ? maths(p) : p.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'))).join('');
+  const words = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/(\$[^$]+\$)/).map((p) => (p[0] === '$' ? maths(p) : p)).join('');
 
   /** One displayed equation. A long chain "a = b = c" is stacked, one "=" per line, so it fits a phone. */
   const seen = (s) => s.replace(/\\U\{([^}]*)\}/g, '$1').replace(/\\text\{([^}]*)\}/g, '$1') // rough number of characters a reader sees
@@ -75,6 +75,46 @@
         `<b class="np-h">Calculation</b>${steps}</div>`),
       after: PS.fixMath((s.check ? `<p class="np-check"><b>Does it make sense?</b> ${words(s.check)}</p>` : '') +
         (s.tip ? `<p class="np-tip"><b>Watch out:</b> ${words(s.tip)}</p>` : '')),
+    };
+  };
+
+  /* Long (comprehensive) questions. PS.essay(questionId, text) is called by js/solutions/long13.js ... long21.js:
+       idea:  the whole answer in two or three simple sentences
+       ## Heading                section heading, as in a guide book
+       # Step title              numbered step of a derivation (numbers restart after each heading)
+       : maths                   one equation on its own line
+       := maths                  a final result, shown in a box
+       - bullet                  list item
+       .                         a lone dot ends the numbered steps without a new heading
+       any other line            a paragraph
+       tip:   what the examiner wants to see */
+  PS.essay = function (id, text) {
+    const eqs = [];
+    let idea = '', tip = '', body = '', steps = 0, n = 0, inStep = false, inList = false;
+    const endList = () => { if (inList) { body += '</ul>'; inList = false; } };
+    const endStep = () => { endList(); if (inStep) { body += '</li></ol>'; inStep = false; } };
+    text.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
+      if (l.startsWith('idea: ')) { idea = l.slice(6); return; }
+      if (l.startsWith('tip: ')) { tip = l.slice(5); return; }
+      if (l.startsWith('## ')) { endStep(); n = 0; body += `<b class="np-h">${words(l.slice(3))}</b>`; return; }
+      if (l.startsWith('# ')) {
+        endList();
+        body += `${inStep ? '</li>' : `<ol class="np-steps" start="${n + 1}" style="counter-reset:np ${n}">`}<li><b class="np-t">${words(l.slice(2))}</b>`;
+        inStep = true; n++; steps++;
+        return;
+      }
+      if (l === '.') { endStep(); return; }
+      if (l.startsWith('- ')) { if (!inList) { body += '<ul>'; inList = true; } body += `<li>${words(l.slice(2))}</li>`; return; }
+      endList();
+      const eq = l.match(/^:(=?) (.+)$/);
+      if (eq) { eqs.push(eq[2]); body += `<div class="np-eq${eq[1] ? ' np-res' : ''}">$$${display(eq[2])}$$</div>`; return; }
+      body += `<p>${words(l)}</p>`;
+    });
+    endStep();
+    PS.SOLVED[id] = {
+      eqs, steps, long: true,
+      before: PS.fixMath(`<div class="np essay">${idea ? `<p class="np-idea"><b>In simple words:</b> ${words(idea)}</p>` : ''}${body}</div>`),
+      after: PS.fixMath(tip ? `<p class="np-tip"><b>For full marks:</b> ${words(tip)}</p>` : ''),
     };
   };
 })();
