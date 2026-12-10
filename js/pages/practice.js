@@ -28,6 +28,7 @@
         ' These are not shown and never appear in quizzes or mock papers. Every other question of this exercise is below.' }));
     }
 
+    if (tab === 'NP') wrap.append(h('p.mut', 'In the exam write: given data, to find, formula, calculation, and the answer with its unit. The extra sentences in these solutions are there to help you understand; you do not have to copy them.'));
     const list = PS.bank.of(c.n, tab, 'exercises');
     const book = list.filter((q) => q.src === 'book').sort((a, b) => +a.id.split('-')[2] - +b.id.split('-')[2]);
     const extra = list.filter((q) => q.src !== 'book');
@@ -62,7 +63,7 @@
   /** Card for written-answer questions: question, then a button to reveal the model answer. */
   function openCard(q, label) {
     const card = h('div.qcard');
-    const ans = h('div.answer', { hidden: true, html: `<span class="lbl">${q.type === 'NP' ? 'Solution' : 'Model answer'}</span>${PS.answerHTML(q)}${q.final ? `<p><b>Answer:</b> ${q.final}</p>` : ''}${q.note ? `<p class="note">${q.note}</p>` : ''}` });
+    const ans = h('div.answer', { hidden: true, html: `<span class="lbl">${q.type === 'NP' ? 'Solution' : 'Model answer'}</span>${PS.answerHTML(q)}${q.note ? `<p class="note">${q.note}</p>` : ''}` });
     const btn = h('button.btn.small', { type: 'button' }, q.type === 'NP' ? 'Show solution' : 'Show answer');
     btn.onclick = () => { ans.hidden = !ans.hidden; btn.textContent = ans.hidden ? (q.type === 'NP' ? 'Show solution' : 'Show answer') : 'Hide'; };
     card.append(h('div.qhead', h('span.qnum', label), h('div.qtext', h('div', { html: q.q }), meta(q))), h('div.reveal', btn), ans);

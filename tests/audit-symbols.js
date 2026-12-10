@@ -25,7 +25,7 @@ Object.values(PS.topics).forEach((t) => {
   (t.exam || []).forEach((x) => add(`topic ${t.id} exam`, x));
   (t.keyEq || []).forEach(([tex, lab]) => { add(`topic ${t.id} keyEq`, `$${tex}$`); add(`topic ${t.id} keyEq label`, lab); });
 });
-PS.bank.all('audit').forEach((q) => [q.q, q.why, q.ans, q.final, q.note, ...(q.options || [])].forEach((x) => add(`question ${q.id}`, x)));
+PS.bank.all('audit').forEach((q) => [q.q, q.why, q.ans, q.after, q.final, q.note, ...(q.options || [])].forEach((x) => add(`question ${q.id}`, x)));
 Object.values(PS.formulas).flat().forEach((f) => { add(`formula ${f.name}`, `$${f.tex}$`); add(`formula name`, f.name); });
 Object.values(PS.sims).forEach((s) => { add(`sim ${s.id} title`, s.title); add(`sim ${s.id} info`, s.info); (s.controls || []).forEach((c) => { add(`sim ${s.id} control`, c.label); add(`sim ${s.id} unit`, c.unit); }); });
 

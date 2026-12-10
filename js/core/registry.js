@@ -39,7 +39,7 @@
    *  src 'book' = textbook exercise, 'text' = built from the textbook's own
    *  explanations/derivations, 'site' = practice question written for this site. */
   PS.addQuestions = function (ch, list) {
-    list.forEach((q) => { q.ch = ch; ['q', 'why', 'ans', 'final', 'note'].forEach((k) => { if (q[k]) q[k] = fx(q[k]); }); if (q.options) q.options = fx(q.options); });
+    list.forEach((q) => { q.ch = ch; const done = PS.SOLVED[q.id]; if (done) { q.ans = done.before; q.after = done.after; } ['q', 'why', 'ans', 'final', 'note'].forEach((k) => { if (q[k]) q[k] = fx(q[k]); }); if (q.options) q.options = fx(q.options); });
     PS.guard.admit(list, `registration (chapter ${ch})`).forEach((q) => {
       if (QUESTIONS.some((x) => x.id === q.id)) console.warn('duplicate question id', q.id);
       QUESTIONS.push(q);

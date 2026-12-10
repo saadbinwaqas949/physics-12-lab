@@ -64,7 +64,7 @@ console.log('\n3. Removed-topic keyword scan (site questions must be clean; book
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ');
 let siteHits = 0;
 all.forEach((q) => {
-  const text = [q.q, ...(q.options || []), q.why, q.ans, q.final].map(strip).join(' ');
+  const text = [q.q, ...(q.options || []), q.why, q.ans, q.after, q.final].map(strip).join(' ');
   const qtext = [q.q, ...(q.options || [])].map(strip).join(' ');
   E.RED_FLAGS.forEach((re) => {
     if (re.test(qtext)) {

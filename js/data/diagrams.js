@@ -310,9 +310,9 @@
       'λ<sub>max</sub>T stays the same: 500 nm × 5800 K = 644 nm × 4500 K = 2.9 × 10⁻³ m K.')];
   }
 
-  /** Model answer + its exam diagram(s). Used by the exercises and the mock-paper marking guide. */
+  /** Model answer + its exam diagram(s) + final answer + (numericals) sense check and warning. Used by the exercises and the mock-paper marking guide. */
   PS.answerHTML = function (q) {
     const figs = (D[q.id] || []).map((d) => `<figure class="exam-fig">${d.svg}<figcaption>${d.cap}</figcaption></figure>`).join('');
-    return `${q.ans || ''}${figs ? `<p class="fig-head">Diagram to draw</p><div class="figs">${figs}</div>` : ''}`;
+    return `${q.ans || ''}${figs ? `<p class="fig-head">Diagram to draw</p><div class="figs">${figs}</div>` : ''}${q.final ? `<p class="final"><b>Answer:</b> ${q.final}</p>` : ''}${q.after || ''}`;
   };
 })();

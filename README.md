@@ -9,7 +9,7 @@ An interactive study website for **Class 12 Physics, Lahore Board (Punjab)**: ch
 | Section | What it does |
 | --- | --- |
 | **Learn** | 62 topic pages that follow the textbook order. Every topic has a detailed explanation (intuition, derivations, worked examples), an "Equations to remember" box, an "For the exam" box, a few check-yourself MCQs, and at least one **interactive simulation** with live equations (67 in total). Every topic has a **Skip** button. |
-| **Exercises** | The textbook's MCQs, short questions, CRQs, comprehensive questions and numericals with model answers and full worked solutions, plus extra exam-style practice. |
+| **Exercises** | The textbook's MCQs, short questions, CRQs, comprehensive questions and numericals with model answers, plus extra exam-style practice. Every numerical is solved in many small steps, in guide-book order: in simple words, given data, to find, which formula and why, calculation, answer, a sense check and a common mistake. |
 | **Quiz** | Pick chapters, number of questions and learn/exam mode. Shows the topics to revisit and can re-quiz only the questions you got wrong. |
 | **Mock paper** | A fresh 85-mark paper on the board pattern every time (17 MCQs; Q.2–Q.4 short questions with choice; Q.5–Q.9 long + numerical with the official chapter pairing), timer, self-marking with "best parts counted" totals, print view, and shareable paper numbers. |
 | **Formulas** | Every formula from the allowed syllabus, with a flashcard mode. |
@@ -39,9 +39,10 @@ Removed topics still appear (struck through) so students know they exist; their 
 node tests/verify-exclusions.js
 node tests/crosscheck-book.js tests/book-questions.json
 node tests/audit-symbols.js
+node tests/check-numericals.js
 ```
 
-`crosscheck-book.js` compares the site against every exercise question extracted from the textbook (325 in chapters 13 to 21): the 111 on the board's list must be absent and the other 214 present. Book questions that touch a removed topic but are not on the board's list (for example CQ 17.5 on rectification) are included, because the board can still ask them; the exam guide lists them. `audit-symbols.js` checks units and symbols for wrong letter case and plain-text subscripts.
+`crosscheck-book.js` compares the site against every exercise question extracted from the textbook (325 in chapters 13 to 21): the 111 on the board's list must be absent and the other 214 present. Book questions that touch a removed topic but are not on the board's list (for example CQ 17.5 on rectification) are included, because the board can still ask them; the exam guide lists them. `audit-symbols.js` checks units and symbols for wrong letter case and plain-text subscripts. `check-numericals.js` recalculates every sum in the numerical solutions and fails if the two sides of an "=" disagree or a numerical has no step-by-step solution.
 
 ## Visitor counts
 
@@ -49,7 +50,7 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, 
 
 ## Publishing an update
 
-Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=7`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=7` with `?v=8`) so students' browsers fetch the new files instead of using an old cached copy.
+Every script and the stylesheet are linked from `index.html` with a version tag such as `?v=8`. When you change any file, raise that number everywhere in `index.html` (find and replace `?v=8` with `?v=9`) so students' browsers fetch the new files instead of using an old cached copy.
 
 ## Running locally
 
@@ -70,6 +71,7 @@ js/core/              helpers, exclusion list + guard, registry, simulation engi
 js/data/syllabus.js   chapters and topics (removed ones flagged)
 js/content/chNN.js    topic explanations + simulations for each chapter
 js/questions/qNN.js   question banks (allowed questions only)
+js/solutions/sNN.js   step-by-step solutions of the numericals (format: js/core/solutions.js)
 js/pages/             home, learn, exercises, quiz, mock paper, extras
 tests/                exclusion verification script
 ```

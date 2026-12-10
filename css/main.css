@@ -283,6 +283,30 @@ th { color: var(--mut); font-weight: 500; font-size: .85rem; }
 .exam-fig { flex: 1 1 300px; max-width: 440px; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #0E1526; }
 .exam-fig svg { display: block; width: 100%; height: auto; font-family: var(--font-body); }
 .exam-fig figcaption { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: .86rem; line-height: 1.5; color: var(--mut); }
+/* ---------- numerical solutions, step by step (markup: js/core/solutions.js) ---------- */
+.np p { margin: 0 0 .5em; }
+.np-h { display: block; margin: 16px 0 6px; font-family: var(--font-display); font-size: 1.02rem; color: var(--wave); }
+.np > .np-h:first-child { margin-top: 4px; }
+.np-data { display: grid; grid-template-columns: 3fr 2fr; gap: 0 24px; margin: 12px 0; padding: 0 16px 12px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg-2); }
+.np-data .np-h { margin-top: 12px; }
+.np-data ul { list-style: none; margin: 0; padding: 0; }
+.np-data li { margin: 0; padding: 4px 0; line-height: 1.6; overflow-x: auto; overflow-y: hidden; }
+.np-v { display: inline-block; white-space: nowrap; }
+.np-data small { color: var(--mut); font-size: .88em; }
+.np-part { margin: 20px 0 8px !important; padding-bottom: 5px; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--signal); }
+.np-steps { list-style: none; margin: 0; padding: 0; }
+.np-steps > li { position: relative; counter-increment: np; margin: 0; padding: 0 0 14px 40px; }
+.np-steps > li::before { content: counter(np); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--wave-d); color: var(--wave); font-size: .84rem; font-weight: 600; }
+.np-steps > li::after { content: ""; position: absolute; left: 12.5px; top: 30px; bottom: 4px; width: 1px; background: var(--line-2); }
+.np-steps > li:last-child::after { display: none; }
+.np-t { display: block; margin-bottom: 4px; line-height: 1.65; color: var(--fg); font-weight: 600; }
+.np-eq { margin: 2px 0 8px; }
+.np-eq .katex-display { margin: 0; text-align: left; }
+.np-eq .katex-display > .katex { text-align: left; }
+.answer .final { margin: 4px 0 12px; padding: 10px 14px; border-radius: var(--r-s); background: var(--leaf-d); }
+.np-check > b:first-child { color: var(--leaf); }
+.np-tip > b:first-child { color: var(--signal); }
+
 .reveal { margin: 0 18px 14px; }
 .removed-box { border: 1px dashed rgba(238,125,142,.45); border-radius: var(--r-m); padding: 12px 16px; color: var(--fg-2); font-size: .9rem; margin: 0 0 20px; }
 .removed-box b { color: var(--rose); }
@@ -456,6 +480,9 @@ html.phone .tabs button { white-space: nowrap; padding: 12px; }
 html.phone .qhead { padding: 14px; gap: 10px; }
 html.phone .answer { padding: 12px 14px 14px; }
 html.phone .reveal { margin: 0 14px 12px; }
+html.phone .np-data { grid-template-columns: 1fr; padding: 0 12px 10px; }
+html.phone .np-steps > li { padding-left: 34px; }
+html.phone .np-eq .katex { font-size: 1em; }
 html.phone .choice-grid span { padding: 10px 14px; }
 
 /* quiz + mock paper */
